@@ -14,7 +14,6 @@ import {
 
 const LoginPage = () => {
    
-
   return (
     <Container maxWidth="xs">
       <AuthLogo />
