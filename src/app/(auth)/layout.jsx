@@ -19,23 +19,7 @@ const AuthLayout = ({ children }) => {
   }, [pathname])
 
   return (
-    <Grid2 container minHeight={'100vh'} justifyContent={"center"} bgcolor={ shouldShowImage ? "white" : ""} >
-      <Grid2
-        display={shouldShowImage ? 'none' : ''}
-        size={{ xs: 0, md: 6, lg: 7 }}
-      >
-        <Box
-          sx={{
-            // flex: { xs: 0, lg: "0 0 50em", md: "0 0 34em" }, // Prevent shrinking and ensure width
-            backgroundImage: `url(${AuthImage.src})`, // Use .src if it's an object
-            minHeight: '100%', // add this on signup
-            // height: '100vh', // remove this on signup
-            backgroundSize: 'cover',
-            backgroundRepeat: 'no-repeat',
-            position: '',
-          }}
-        ></Box>
-      </Grid2>
+    <Grid2 container minHeight={'100vh'} justifyContent={"center"} bgcolor={ shouldShowImage ? "white" : ""} border={"2px solid black"} >
       {shouldShowImage ? (
         <Grid2 mt={10}>
           <Container
@@ -52,15 +36,15 @@ const AuthLayout = ({ children }) => {
           </Container>
         </Grid2>
       ) : (
-        <Grid2 size={{ xs: 12, md: 6, lg: 5 }} >
+        <Grid2 size={{ xs: 12, md: 6, lg: 5 }}>
           <Container
             maxWidth={'xl'}
             sx={{
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-              height: '100vh', //  remove this on signup screen
-              // paddingBottom: '40px', // add this on signup
+              height: '100vh',  
+              paddingBottom: '40px',
             }}
           >
             <Stack width={"100%"} >{children}</Stack>
