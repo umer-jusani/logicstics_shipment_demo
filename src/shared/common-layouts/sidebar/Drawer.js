@@ -132,9 +132,7 @@ function ResponsiveDrawer(props) {
 
         {/* Listing Routes */}
         <List sx={{ alignSelf: 'flex-end' }}>
-          {sideBarRoutes[
-            user?.role !== 'transporter' ? user?.role : 'transport'
-          ]?.map((ele, i) => {
+          {sideBarRoutes["admin"]?.map((ele, i) => {
             return ele?.children ? (
               <NavItemCollapse
                 ele={ele}

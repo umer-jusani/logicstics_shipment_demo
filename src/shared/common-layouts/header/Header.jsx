@@ -1,14 +1,12 @@
 'use client'
-import { NotificationsIcon, SearchIcon, MenuIcon } from '@/assests'
-import InputField from '@/shared/form-control/InputField'
-import { Badge, Box, Button, IconButton, Stack } from '@mui/material'
+import { MenuIcon, NotificationsIcon } from '@/assests'
+import { toggleMenu } from '@/store/reducer'
+import { Badge, Button, IconButton, Stack } from '@mui/material'
+import { useRouter } from 'next/navigation'
+import { useDispatch, useSelector } from 'react-redux'
 import Profile from './Profile'
 import { AppBarStyled, ToolbarStyled } from './ui'
-import { useDispatch, useSelector } from 'react-redux'
-import { toggleMenu } from '@/store/reducer'
-import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
-import useNotifications from '@/shared/custom-hooks/useNotification'
+
 const Header = () => {
   // const matches = useMediaQuery(DRAWER_BREAK_POINT);
   const { openMenu } = useSelector((state) => state.appReducer)
