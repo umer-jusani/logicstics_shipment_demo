@@ -28,7 +28,6 @@ const AppProvider = ({ children }) => {
         <ToastProvider>
           <UIThemeProvider>
             <Provider store={store}>
-              <SocketProvider>
                 <SessionProvider>
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <Suspense>
@@ -36,7 +35,6 @@ const AppProvider = ({ children }) => {
                     </Suspense>
                   </LocalizationProvider>
                 </SessionProvider>
-              </SocketProvider>
             </Provider>
           </UIThemeProvider>
         </ToastProvider>
