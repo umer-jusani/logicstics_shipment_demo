@@ -100,7 +100,7 @@ const InputField = React.forwardRef(
     const renderField = (fieldProps) => {
       if (select) {
         return (
-          <FormControl sx={{ ...styles }} size="medium" error={isError}>
+          <FormControl sx={{ ...styles, }} size="medium" error={isError}>
             {label && (
               <InputLabel sx={{ color: 'GrayText' }}>{label}</InputLabel>
             )}
@@ -166,7 +166,7 @@ const InputField = React.forwardRef(
     }
 
     return (
-      <FormControl sx={{ ...styles, width: 1 }} error={isError}>
+      <FormControl sx={{ ...styles, width: 1, }} error={isError}>
         {labelTop && (
           <Typography
             sx={{
