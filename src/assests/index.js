@@ -12,7 +12,6 @@ import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
 import SchoolIcon from '@mui/icons-material/School'
 import transportCar from './images/transportCar.jpg'
 import AuthImage from './images/AuthImage.svg'
-import tenderLogo from './images/tenderLogo.png'
 import pdfPreview from './images/pdfPreview.png'
 import NotFound from './images/not-found.svg'
 import PlaceHolder from './images/placeholder.png'
@@ -32,7 +31,6 @@ export {
   ProductTwo,
   transportCar,
   AuthImage,
-  tenderLogo,
   pdfPreview,
 }
 

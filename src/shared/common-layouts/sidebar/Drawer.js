@@ -100,17 +100,20 @@ function ResponsiveDrawer(props) {
         >
           <Link
             href={`/${
-              user?.role == ('super_admin' || 'admin')
-                ? 'admin'
-                : user?.role
+              user?.role == ('super_admin' || 'admin') ? 'admin' : user?.role
             }/${
               user?.role == ('super_admin' || 'admin') ? 'dashboard' : 'home'
             }`}
+            style={{ marginInline: 'auto' }}
           >
             <Image
               src={Logo}
               alt="logo"
-              style={{ width: '100%', height: '4.8rem', objectFit: 'contain' }}
+              style={{
+                width: '100%',
+                height: '4.8rem',
+                objectFit: 'contain',
+              }}
             />
           </Link>
         </Toolbar>
@@ -132,7 +135,7 @@ function ResponsiveDrawer(props) {
 
         {/* Listing Routes */}
         <List sx={{ alignSelf: 'flex-end' }}>
-          {sideBarRoutes["admin"]?.map((ele, i) => {
+          {sideBarRoutes['admin']?.map((ele, i) => {
             return ele?.children ? (
               <NavItemCollapse
                 ele={ele}
