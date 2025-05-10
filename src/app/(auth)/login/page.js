@@ -1,7 +1,7 @@
 'use client'
 import AuthLogo from '@/shared/components/AuthLogo'
-import UiButton from '@/shared/components/UiButton'
 import InputField from '@/shared/form-control/InputField'
+import UIButton from '@/shared/pure-components/button/button'
 import {
   Box,
   Checkbox,
@@ -71,12 +71,9 @@ const LoginPage = () => {
               Forgot Password?
             </Typography>
           </Box>
-          <UiButton
-            text="Login"
-            type="submit"
-            fullWidth
-            variant="contained"
-          />
+          <UIButton width={"100%"}>
+            Login
+          </UIButton>
         </Box>
       </Stack>
     </Container>

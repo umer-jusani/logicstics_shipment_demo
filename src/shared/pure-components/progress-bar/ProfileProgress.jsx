@@ -1,10 +1,10 @@
 "use client"
-import UiButton from "@/shared/components/UiButton";
 import { getProfileCompletePercentage } from "@/shared/constant/constant";
 import { Box, LinearProgress, Stack, Typography } from "@mui/material";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
+import UIButton from "../button/button";
 
 const ProfileProgress = ({ value, height, isCompleteProfileBtn }) => {
   const { user } = useSelector((state) => state.appReducer) || {};
@@ -40,7 +40,7 @@ const ProfileProgress = ({ value, height, isCompleteProfileBtn }) => {
           Complete your profile
         </Typography>
         {isCompleteProfileBtn && !isProfileComplete && (
-          <UiButton
+          <UIButton
             variant="outlined"
             size="small"
             text="Complete Your Profile"

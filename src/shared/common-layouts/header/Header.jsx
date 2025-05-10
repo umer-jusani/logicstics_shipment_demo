@@ -101,6 +101,7 @@ const Header = () => {
                   variant="contained"
                   onClick={() => router.push('/login')}
                   color="primary"
+                  sx={{ color: 'text.light' }}
                 >
                   Login
                 </Button>
@@ -108,6 +109,7 @@ const Header = () => {
                   variant="contained"
                   onClick={() => router.push('/signup')}
                   color="primary"
+                  sx={{ color: 'text.light' }}
                 >
                   Signup
                 </Button>

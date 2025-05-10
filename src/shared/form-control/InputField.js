@@ -1,20 +1,20 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
-import {
-  FormHelperText,
-  TextField,
-  useMediaQuery,
-  Typography,
-  FormControl,
-  InputAdornment,
-  IconButton,
-  Select,
-  MenuItem,
-  InputLabel,
-} from '@mui/material'
-import { Controller } from 'react-hook-form'
 import { Visibility, VisibilityOff } from '@mui/icons-material'
+import {
+  FormControl,
+  FormHelperText,
+  IconButton,
+  InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+  Typography,
+  useMediaQuery,
+} from '@mui/material'
+import React, { useState } from 'react'
+import { Controller } from 'react-hook-form'
 
 const InputField = React.forwardRef(
   (
@@ -35,6 +35,7 @@ const InputField = React.forwardRef(
       max = '',
       type = '',
       onBlur,
+      sx = {},
       control = null, // react-hook-form control
       name = 'fallback',
       errors = {},
@@ -94,13 +95,14 @@ const InputField = React.forwardRef(
       onBlur,
       onChange: propsOnChange,
       inputProps: { min, max },
+      sx: { backgroundColor: 'white', ...sx },
       ...props,
     }
 
     const renderField = (fieldProps) => {
       if (select) {
         return (
-          <FormControl sx={{ ...styles, }} size="medium" error={isError}>
+          <FormControl sx={{ ...styles }} size="medium" error={isError}>
             {label && (
               <InputLabel sx={{ color: 'GrayText' }}>{label}</InputLabel>
             )}
@@ -166,7 +168,7 @@ const InputField = React.forwardRef(
     }
 
     return (
-      <FormControl sx={{ ...styles, width: 1, }} error={isError}>
+      <FormControl sx={{ ...styles, width: 1 }} error={isError}>
         {labelTop && (
           <Typography
             sx={{

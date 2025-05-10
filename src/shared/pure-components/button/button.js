@@ -32,6 +32,7 @@ const UIButton = ({
       size={size}
       sx={{
         ...sx,
+        color: "text.light",
         textTransform: capitalize && "capitalize",
         bgcolor: btncolor,
         width: width,
