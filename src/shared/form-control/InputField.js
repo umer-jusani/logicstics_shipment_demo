@@ -34,6 +34,10 @@ const InputField = React.forwardRef(
       min = '',
       max = '',
       type = '',
+      // min
+      multiline = false,
+      minRows=0,
+      maxRows=0,
       onBlur,
       sx = {},
       control = null, // react-hook-form control
@@ -137,6 +141,9 @@ const InputField = React.forwardRef(
       return (
         <TextField
           {...fieldProps}
+          multiline={multiline}
+          minRows={minRows}
+          maxRows={maxRows}
           type={
             type === 'password'
               ? showPassword

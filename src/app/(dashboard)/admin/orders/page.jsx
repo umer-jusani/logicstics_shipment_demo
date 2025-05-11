@@ -138,7 +138,7 @@ const TendersPage = () => {
           />
           <UIButton
             // startIcon={<AddIcon />}
-            callback={() => router.push('/organization/tenders/addTender')}
+            callback={() => router.push('/admin/orders/create')}
             sx={{ px: 4 }}
           >
             Create Order

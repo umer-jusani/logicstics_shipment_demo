@@ -31,12 +31,12 @@ const UIButton = ({
       color={color}
       size={size}
       sx={{
-        ...sx,
         color: "text.light",
         textTransform: capitalize && "capitalize",
         bgcolor: btncolor,
         width: width,
         textWrap: "nowrap",
+        ...sx
       }}
       variant={variant}
       startIcon={

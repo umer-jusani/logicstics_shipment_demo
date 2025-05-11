@@ -20,6 +20,7 @@ export default function SelectBox({
   addNew = false,
   styles = {},
   minWidth = '150px',
+  sx = {},
   required,
   addHandle = () => {},
   search = () => {},
@@ -57,6 +58,7 @@ export default function SelectBox({
         onChange(e)
       }}
       value={value}
+      sx={{ ...sx, backgroundColor: 'white' }}
       name={name}
       required={required}
       error={Boolean(error)}
