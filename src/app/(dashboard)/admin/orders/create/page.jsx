@@ -8,6 +8,7 @@ import { Grid2, Stack, Typography } from '@mui/material'
 import React from 'react'
 import { names } from '../../../../../../.next/server/edge/chunks/_570db516._'
 import SelectBox from '@/shared/form-control/select-box'
+import UIDatePicker from '@/shared/form-control/DatePicker'
 
 const options = [
   {
@@ -17,6 +18,9 @@ const options = [
 ]
 
 const CreateOrders = () => {
+  
+
+
   return (
     <Stack spacing={FLOW_SPACER}>
       {/* Back Button */}
@@ -68,6 +72,9 @@ const CreateOrders = () => {
           />
         </Grid2>
         <Grid2 item size={6}>
+          <UIDatePicker />
+        </Grid2>
+        <Grid2 item size={6}>
           <InputField
             label="Product Description"
             size="small"
@@ -76,8 +83,9 @@ const CreateOrders = () => {
             minRows={6}
           />
         </Grid2>
+
         <Grid2 item size={12}>
-          <Stack gap={2} direction={"row"} justifyContent={"flex-end"} mt={4}>
+          <Stack gap={2} direction={'row'} justifyContent={'flex-end'} mt={4}>
             <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
               Cancel
             </UIButton>
