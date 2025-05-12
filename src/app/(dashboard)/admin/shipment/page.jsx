@@ -128,7 +128,7 @@ const TendersPage = () => {
             name="search"
           />
           <UIButton
-            callback={() => router.push('/organization/tenders/addTender')}
+            callback={() => router.push('/admin/shipment/create')}
             sx={{ px: 4 }}
           >
             Create Shipment

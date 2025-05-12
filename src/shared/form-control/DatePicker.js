@@ -74,6 +74,7 @@ const UIDatePicker = ({
                     size: 'small',
                   },
                 }}
+                sx={{ backgroundColor: 'background.default', ...rest.sx }}
                 {...field}
                 {...rest}
                 renderInput={(params) => (
