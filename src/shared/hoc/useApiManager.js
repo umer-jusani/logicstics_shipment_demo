@@ -1,5 +1,6 @@
 import axios from 'axios'
-import { getCookie } from '../helper/Cookies'
+import { getCookie } from '../helper/Cookies';
+
 export default async function ApiManager({
   header = {
     'Content-Type': 'application/json',

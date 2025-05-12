@@ -1,15 +1,12 @@
 'use client'
-import { AddIcon, SearchIcon } from '@/assests'
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER } from '@/shared/constant/constant'
 import InputField from '@/shared/form-control/InputField'
 import UIButton from '@/shared/pure-components/button/button'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
-import { ClearSharp } from '@mui/icons-material'
 import {
   Chip,
-  IconButton,
   Stack,
   TableCell,
   Typography
@@ -19,12 +16,11 @@ import { useRouter } from 'next/navigation'
 import { Fragment, useState } from 'react'
 
 const transactionsThLabels = [
-  'Title',
-  'Tender Budget Amount',
-  'Quantity',
+  'Customer Name',
+  'Customer Address',
+  'City',
   'Status',
-  'Bid Deadline',
-  'Created At',
+  'Vendor',
   'Country',
   'Size',
   'Action',
@@ -76,7 +72,9 @@ const TendersPage = () => {
         size="small"
         sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
       >
-        {item.title}
+        <Typography variant='body1'>
+          {item.title}
+        </Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>{'$' + item.tender_budget_amount}</Typography>
@@ -106,7 +104,7 @@ const TendersPage = () => {
       </TableCell>
       <TableCell size="small">
         <UIButton
-          variant="outlined"
+          // variant=""
           callback={() => alert(`Navigate to Tender ${item.id}`)}
         >
           View
@@ -183,11 +181,11 @@ const TendersPage = () => {
               </TableCell>
             ))}
             spanTd={transactionsThLabels.length}
-            // page={page}
-            // totalPages={totalPage}
+            page={1}
+            totalPages={10}
             // callBack={loadMore}
-            // isLoading={loading}
-            // isContent={transactions?.length}
+            isLoading={false}
+            isContent={10}
           >
             {fakeTenders?.map((item, i) => {
               return <Fragment key={i + 1}>{renderRow(item, i)}</Fragment>

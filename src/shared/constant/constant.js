@@ -21,15 +21,15 @@ export const DRAWER_WIDTH = { xs: 260, md: 220, lg: 260 }
 export const FLOW_SPACER = { md: 4, xs: 2 }
 
 export let status = {
-  draft: { label: 'Draft', color: '#B0BEC5', icon: EditNote }, // Blue Grey
-  pending_approval: {
-    label: 'Pending',
+  pending_approval: { label: 'Pending', color: '#B0BEC5', icon: EditNote },
+  in_progress: {
+    label: 'In Progress',
     color: '#FFD580',
     icon: PendingActions,
   },
-  approved: { label: 'Approved', color: '#90EE90', icon: CheckCircle },
+  cancelled: { label: 'Cancelled', color: '#90EE90', icon: CheckCircle },
   rejected: { label: 'Rejected', color: '#FFB6C1', icon: Cancel },
-  in_active: { label: 'In Active', color: '#BDBDBD', icon: Block }, // Light Grey
+  in_active: { label: 'In Active', color: '#BDBDBD', icon: Block },
   inactive: { label: 'In Active', color: '#BDBDBD', icon: Block },
   active: { label: 'Active', color: '#90EE90', icon: CheckCircle },
   in_transaction: {
@@ -47,7 +47,7 @@ export let status = {
   failed: { label: 'Failed', color: '#FFB6C1' },
   REVERSED: { label: 'Reversed', color: '#FFB6C1' },
   PAID: { label: 'Paid', color: '#90EE90' },
-  total_count: { label: 'Total', color: '#87CEEB' }, // Sky blue - professional and clear
+  total_count: { label: 'Total', color: '#87CEEB' },
 }
 
 export const transactionStatus = [
