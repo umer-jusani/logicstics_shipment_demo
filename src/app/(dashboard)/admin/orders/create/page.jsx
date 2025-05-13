@@ -9,6 +9,7 @@ import React from 'react'
 import { names } from '../../../../../../.next/server/edge/chunks/_570db516._'
 import SelectBox from '@/shared/form-control/select-box'
 import UIDatePicker from '@/shared/form-control/DatePicker'
+import { useForm } from 'react-hook-form'
 
 const options = [
   {
@@ -18,8 +19,15 @@ const options = [
 ]
 
 const CreateOrders = () => {
-  
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm()
 
+  function handleCreateOrder(data) {
+    console.log('data', data)
+  }
 
   return (
     <Stack spacing={FLOW_SPACER}>
@@ -41,30 +49,76 @@ const CreateOrders = () => {
       </Stack>
 
       {/* Forms */}
-      <Grid2 container spacing={2}>
+      <Grid2
+        container
+        spacing={2}
+        component={'form'}
+        onSubmit={handleSubmit(handleCreateOrder)}
+      >
         <Grid2 item size={6}>
-          <InputField label="Customer Name" size="small" />
+          <InputField
+            name="customer_name"
+            control={control}
+            label="Customer Name"
+            size="small"
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Customer Address" size="small" />
+          <InputField
+            name="customer_address"
+            control={control}
+            label="Customer Address"
+            size="small"
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Phone Number" size="small" type="number" />
+          <InputField
+            name="phone_number"
+            control={control}
+            label="Phone Number"
+            size="small"
+            type="number"
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Email" size="small" type="email" />
+          <InputField
+            name="email"
+            control={control}
+            label="Email"
+            size="small"
+            type="email"
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Product Name" size="small" />
+          <InputField
+            name="product_name"
+            control={control}
+            label="Product Name"
+            size="small"
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Product Price" size="small" type="number" />
+          <InputField
+            name="product_price"
+            control={control}
+            label="Product Price"
+            size="small"
+            type="number"
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Product Quantity" size="small" type="number" />
+          <InputField
+            name="product_quantity"
+            control={control}
+            label="Product Quantity"
+            size="small"
+            type="number"
+          />
         </Grid2>
         <Grid2 item size={6}>
           <SelectBox
+            name={'vendors'}
+            control={control}
             label={'Vendors'}
             size="small"
             items={options}
@@ -72,10 +126,16 @@ const CreateOrders = () => {
           />
         </Grid2>
         <Grid2 item size={6}>
-          <UIDatePicker />
+          <UIDatePicker
+            control={control}
+            name="Delivery Time"
+            label={'Delivery Time'}
+          />
         </Grid2>
         <Grid2 item size={6}>
           <InputField
+            name="product_description"
+            control={control}
             label="Product Description"
             size="small"
             min={6}

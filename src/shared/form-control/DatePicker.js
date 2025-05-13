@@ -54,6 +54,7 @@ const UIDatePicker = ({
             <Stack gap={1 / 2}>
               {labelTypo}
               <DatePicker
+                label={label}
                 open={open}
                 // disableOpenPicker
                 disableMaskedInput
