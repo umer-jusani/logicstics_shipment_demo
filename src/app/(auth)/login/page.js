@@ -3,13 +3,9 @@ import AuthLogo from '@/shared/components/AuthLogo'
 import InputField from '@/shared/form-control/InputField'
 import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
-import { yupResolver } from '@hookform/resolvers/yup'
-import { Password } from '@mui/icons-material'
 import {
   Box,
-  Checkbox,
   Container,
-  FormControlLabel,
   Stack,
   Typography
 } from '@mui/material'
@@ -25,18 +21,16 @@ const LoginPage = () => {
     formState: { errors },
   } = useForm()
 
-  async function handleLogin() {
-    // console.log("executed")
+  async function handleLogin(data) {
+    console.log(data, "data")
     try {
       setLoading(true);
 
-      const { data } = await ApiManager({
+      const { data: responsedata } = await ApiManager({
         path: 'login',
         method: 'post',
-        params: { email: "admin@yopmail.com", password: "admin123" },
-      })
-
-      console.log(data, "data")
+        params: data,
+      })      
 
     } catch (error) {
       setLoading(false)
