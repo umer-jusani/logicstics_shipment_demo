@@ -2,18 +2,15 @@
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER } from '@/shared/constant/constant'
 import InputField from '@/shared/form-control/InputField'
+import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
-import {
-  Chip,
-  Stack,
-  TableCell,
-  Typography
-} from '@mui/material'
+import { Chip, Stack, TableCell, Typography } from '@mui/material'
 import dayjs from 'dayjs'
 import { useRouter } from 'next/navigation'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+
 
 const transactionsThLabels = [
   'Customer Name',
@@ -66,15 +63,33 @@ const TendersPage = () => {
     tender.title.toLowerCase().includes(search.toLowerCase())
   )
 
+  async function getOrderData() {
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: 'orders',
+        method: 'get',
+      });
+
+
+
+      router.push("/admin/orders")
+
+    } catch (error) {
+      console.log(errorr, 'errors')
+    }
+  }
+
+  useEffect(() => {
+    getOrderData();
+  }, [])
+
   const renderRow = (item, index) => (
     <StyledTableRow key={index}>
       <TableCell
         size="small"
         sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
       >
-        <Typography variant='body1'>
-          {item.title}
-        </Typography>
+        <Typography variant="body1">{item.title}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>{'$' + item.tender_budget_amount}</Typography>
@@ -92,9 +107,7 @@ const TendersPage = () => {
         />
       </TableCell>
       <TableCell size="small">
-        <Typography>
-          {dayjs(item.created_at).format('YYYY-MM-DD')}
-        </Typography>
+        <Typography>{dayjs(item.created_at).format('YYYY-MM-DD')}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>{item.dropoff_address.country}</Typography>
@@ -129,11 +142,7 @@ const TendersPage = () => {
           My Orders
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-          <InputField
-            label="Search here..."
-            size="small"
-            name="search"
-          />
+          <InputField label="Search here..." size="small" name="search" />
           <UIButton
             // startIcon={<AddIcon />}
             callback={() => router.push('/admin/orders/create')}

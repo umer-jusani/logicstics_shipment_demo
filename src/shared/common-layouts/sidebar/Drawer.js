@@ -80,6 +80,12 @@ function ResponsiveDrawer(props) {
     // return pathname.includes(ele.href)
   }
 
+  function handleLogout() {
+    removeCookie(process.env.NEXT_PUBLIC_ACCESS_TOKEN)
+    localStorage.removeItem(process.env.NEXT_PUBLIC_ACCESS_TOKEN)
+    router.push('/login')
+  }
+
   const drawer = (
     <Box
       sx={{
@@ -174,12 +180,7 @@ function ResponsiveDrawer(props) {
               },
             },
           }}
-          onClick={() => {
-            removeCookie(process.env.NEXT_PUBLIC_ACCESS_TOKEN)
-            localStorage.removeItem('fcm_token')
-            dispatch(setUser(null))
-            router.push('/login')
-          }}
+          onClick={handleLogout}
         >
           <LogoutIcon sx={{ color: 'primary.A100' }} />
           <Typography sx={{ color: 'primary.A100', fontWeight: '500' }}>

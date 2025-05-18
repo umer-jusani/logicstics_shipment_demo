@@ -38,7 +38,7 @@ const Profile = ({ dropdown }) => {
         }}
       >
         <Avatar
-          alt={user?.first_name}
+          alt={user?.name}
           src={user.profile_image?.url}
           sx={{
             width: 35,
@@ -55,10 +55,7 @@ const Profile = ({ dropdown }) => {
               {user?.first_name} {user?.last_name}
             </Typography>
             <Chip
-              label={
-                user?.role?.slice(0, 1).toUpperCase() +
-                user?.role?.slice(1).replace("_", " ")
-              }
+              label={user?.name}
               variant="outlined"
               size="small"
               color="primary"
@@ -74,7 +71,7 @@ const Profile = ({ dropdown }) => {
         <ThreeDotDropdown
           setAnchorEl={setAnchorEl2}
           anchorEl={anchorEl2}
-          dropdownList={(user?.role == "admin" || user?.role == "super_admin") ? ProfileMenus?.filter(item => item.label !== "Manage Bank Account") : ProfileMenus}
+          dropdownList={ProfileMenus}
         />
       )}
     </Box>

@@ -10,6 +10,10 @@ import { names } from '../../../../../../.next/server/edge/chunks/_570db516._'
 import SelectBox from '@/shared/form-control/select-box'
 import UIDatePicker from '@/shared/form-control/DatePicker'
 import { useForm } from 'react-hook-form'
+import ApiManager from '@/shared/hoc/useApiManager'
+import { PaidIcon } from '@mui/icons-material/Paid'
+import { useToast } from '@/shared/context/ToastContext'
+import { useRouter } from 'next/navigation'
 
 const options = [
   {
@@ -19,14 +23,28 @@ const options = [
 ]
 
 const CreateOrders = () => {
+  const { showToast } = useToast();
+  const router = useRouter()
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isLoading },
   } = useForm()
 
-  function handleCreateOrder(data) {
-    console.log('data', data)
+  async function handleCreateOrder(data) {
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: 'orders',
+        method: 'post',
+        params: data,
+      })
+
+      showToast('Order Created Successfully', 'success');
+      router.push("/admin/orders")
+    } catch (error) {
+      console.log(errors, 'errors')
+      showToast('Failed to Create Order', 'error')
+    }
   }
 
   return (
@@ -61,6 +79,7 @@ const CreateOrders = () => {
             control={control}
             label="Customer Name"
             size="small"
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
@@ -69,24 +88,45 @@ const CreateOrders = () => {
             control={control}
             label="Customer Address"
             size="small"
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
           <InputField
-            name="phone_number"
+            name="customer_city"
+            control={control}
+            label="Customer City"
+            size="small"
+            sx={{ backgroundColor: 'white' }}
+          />
+        </Grid2>
+        <Grid2 item size={6}>
+          <InputField
+            name="customer_payment_method"
+            control={control}
+            label="Payment Method"
+            size="small"
+            sx={{ backgroundColor: 'white' }}
+          />
+        </Grid2>
+        <Grid2 item size={6}>
+          <InputField
+            name="customer_phone_number"
             control={control}
             label="Phone Number"
             size="small"
             type="number"
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
           <InputField
-            name="email"
+            name="customer_email"
             control={control}
             label="Email"
             size="small"
             type="email"
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
@@ -95,6 +135,7 @@ const CreateOrders = () => {
             control={control}
             label="Product Name"
             size="small"
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
@@ -104,6 +145,7 @@ const CreateOrders = () => {
             label="Product Price"
             size="small"
             type="number"
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
@@ -113,11 +155,12 @@ const CreateOrders = () => {
             label="Product Quantity"
             size="small"
             type="number"
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
           <SelectBox
-            name={'vendors'}
+            name={'product_category'}
             control={control}
             label={'Vendors'}
             size="small"
@@ -128,7 +171,7 @@ const CreateOrders = () => {
         <Grid2 item size={6}>
           <UIDatePicker
             control={control}
-            name="Delivery Time"
+            name="delivery_time"
             label={'Delivery Time'}
           />
         </Grid2>
@@ -141,6 +184,7 @@ const CreateOrders = () => {
             min={6}
             multiline={true}
             minRows={6}
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
 
@@ -149,7 +193,9 @@ const CreateOrders = () => {
             <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
               Cancel
             </UIButton>
-            <UIButton type="submit">Submit</UIButton>
+            <UIButton type="submit" isLoading={isLoading}>
+              Submit
+            </UIButton>
           </Stack>
         </Grid2>
       </Grid2>

@@ -4,6 +4,7 @@ import { Menu, MenuItem, Box } from '@mui/material'
 import { removeCookie } from '@/shared/helper/Cookies'
 import { useRouter } from 'next/navigation'
 import { useSelector } from 'react-redux'
+
 const ThreeDotDropdown = ({ dropdownList, anchorEl, setAnchorEl }) => {
   // Close the dropdown
   const handleClose = () => {
@@ -15,6 +16,14 @@ const ThreeDotDropdown = ({ dropdownList, anchorEl, setAnchorEl }) => {
     handleClose() // Close the dropdown after selecting an option
   }
   const router = useRouter()
+
+  function handleLogout() {
+    handleClose()
+    removeCookie(process.env.NEXT_PUBLIC_ACCESS_TOKEN)
+    localStorage.removeItem(process.env.NEXT_PUBLIC_ACCESS_TOKEN)
+    router.push('/login')
+  }
+
   return (
     <Box>
       <Menu
@@ -32,43 +41,7 @@ const ThreeDotDropdown = ({ dropdownList, anchorEl, setAnchorEl }) => {
               py: 1,
             }}
             key={item.id}
-            onClick={() => {
-              handleClose() // Close the dropdown after selecting an option
-              if (item.label === 'Logout') {
-                removeCookie(process.env.NEXT_PUBLIC_ACCESS_TOKEN)
-                localStorage.removeItem('fcm_token')
-                router.push('/login')
-              }
-              if (item.label === 'Profile') {
-                router.push(
-                  `/${
-                    user?.role !== 'transporter'
-                      ? user?.role == 'super_admin'
-                        ? 'admin'
-                        : user?.role
-                      : 'transport'
-                  }/my-profile`
-                )
-              }
-              if (item.label === 'Manage Bank Account') {
-                router.push(
-                  `/${
-                    user?.role !== 'transporter'
-                      ? user?.role.replace('_', '-')
-                      : 'transport'
-                  }/manage-bank-account`
-                )
-              }
-              if (item.label === 'Change Password') {
-                router.push(
-                  `/${
-                    user?.role !== 'transporter'
-                      ? user?.role.replace('_', '-')
-                      : 'transport'
-                  }/reset-password`
-                )
-              }
-            }}
+            onClick={handleLogout}
           >
             {item.label}
           </MenuItem>

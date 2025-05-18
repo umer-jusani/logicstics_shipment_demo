@@ -99,7 +99,7 @@ const InputField = React.forwardRef(
       onBlur,
       onChange: propsOnChange,
       inputProps: { min, max },
-      sx: { backgroundColor: 'white', ...sx },
+      sx: {  ...sx },
       ...props,
     }
 

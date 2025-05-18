@@ -138,13 +138,6 @@ export function getNotificationRoute(role, entityType, entityId) {
 }
 
 export const ProfileMenus = [
-  { id: 0, path: '/organization/my-profile', label: 'Profile' },
-  {
-    id: 1,
-    path: '/organization/manage-bank-account',
-    label: 'Manage Bank Account',
-  },
-  { id: 1, path: '/reset-password', label: 'Change Password' },
   { id: 2, path: '/login', label: 'Logout' },
 ]
 
