@@ -21,7 +21,7 @@ export const DRAWER_WIDTH = { xs: 260, md: 220, lg: 260 }
 export const FLOW_SPACER = { md: 4, xs: 2 }
 
 export let status = {
-  pending_approval: { label: 'Pending', color: '#B0BEC5', icon: EditNote },
+  Pending: { label: 'Pending', color: '#B0BEC5', icon: EditNote },
   in_progress: {
     label: 'In Progress',
     color: '#FFD580',

@@ -41,8 +41,8 @@ import SettingsIcon from '@mui/icons-material/Settings'
 import AddIcon from '@mui/icons-material/Add'
 import LogoutIcon from '@mui/icons-material/Logout'
 import FileUploadIcon from '@mui/icons-material/FileUploadOutlined'
-import EditIcon from '@mui/icons-material/BorderColorOutlined'
-import DeleteIcon from '@mui/icons-material/DeleteOutlineOutlined'
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import TransportIcon from '@mui/icons-material/LocalShipping'
 import CloseIcon from '@mui/icons-material/Close'
 import DollarIcon from '@mui/icons-material/AttachMoneyOutlined'
@@ -59,13 +59,15 @@ import GavelIcon from '@mui/icons-material/Gavel'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import WorkIcon from '@mui/icons-material/Work'
 import DoneAllIcon from '@mui/icons-material/DoneAll'
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 
 export {
   CloseIcon,
   EditIcon,
-  FileUploadIcon,
+  FileloadIcon,
   SearchIcon,
   NotificationsIcon,
+  RemoveRedEyeIcon,
   SettingsIcon,
   LogoutIcon,
   DeleteIcon,
