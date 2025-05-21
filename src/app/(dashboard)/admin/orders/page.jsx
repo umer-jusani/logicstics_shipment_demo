@@ -63,8 +63,6 @@ const TendersPage = () => {
     itemId: null,
   })
 
-  const handleSearchClear = () => setSearch('')
-
   const filteredTenders = fakeTenders.filter((tender) =>
     tender.title.toLowerCase().includes(search.toLowerCase())
   )
@@ -154,27 +152,20 @@ const TendersPage = () => {
       <TableCell size="small">
         <Typography>{item?.product?.category}</Typography>
       </TableCell>
-
-      {/* <TableCell size="small">
-        <Typography>{dayjs(item.created_at).format('YYYY-MM-DD')}</Typography>
-      </TableCell> */}
       <TableCell size="small">
         <IconButton>
           <RemoveRedEyeIcon color="primary" />
         </IconButton>
-        <IconButton>
+        <IconButton
+          onClick={() => {
+            router.push(`/admin/orders/create?${JSON.stringify(item)}`)
+          }}
+        >
           <EditIcon color="primary" />
         </IconButton>
         <IconButton onClick={() => toggleConfirmationModal(item)}>
           <DeleteIcon color="primary" />
         </IconButton>
-        {/* <UIButton
-
-          // variant=""
-          callback={() => alert(`Navigate to Tender ${item.id}`)}
-        >
-          View
-        </UIButton> */}
       </TableCell>
     </StyledTableRow>
   )

@@ -5,7 +5,7 @@ import InputField from '@/shared/form-control/InputField'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import UIButton from '@/shared/pure-components/button/button'
 import { Grid2, Stack, Typography } from '@mui/material'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { names } from '../../../../../../.next/server/edge/chunks/_570db516._'
 import SelectBox from '@/shared/form-control/select-box'
 import UIDatePicker from '@/shared/form-control/DatePicker'
@@ -23,13 +23,34 @@ const options = [
 ]
 
 const CreateOrders = () => {
-  const { showToast } = useToast();
+  const { showToast } = useToast()
   const router = useRouter()
+  const item = router.query
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors, isLoading },
   } = useForm()
+
+  useEffect(() => {
+    if (!item) return
+
+    reset({
+      customer_name: item?.customer?.name,
+      customer_address: item?.customer?.address,
+      customer_city: item?.customer?.city,
+      customer_payment_method: item?.customer?.payment_method,
+      customer_phone_number: item?.customer?.phone_number,
+      customer_email: item?.customer?.email,
+      product_name: item?.product?.name,
+      product_price: item?.product?.price,
+      product_quantity: item?.product_quantity,
+      product_category: item?.product?.category,
+      delivery_time: item?.delivery_time,
+      product_description: item?.product?.description,
+    })
+  }, [])
 
   async function handleCreateOrder(data) {
     try {
@@ -39,8 +60,8 @@ const CreateOrders = () => {
         params: data,
       })
 
-      showToast('Order Created Successfully', 'success');
-      router.push("/admin/orders")
+      showToast('Order Created Successfully', 'success')
+      router.push('/admin/orders')
     } catch (error) {
       console.log(errors, 'errors')
       showToast('Failed to Create Order', 'error')
