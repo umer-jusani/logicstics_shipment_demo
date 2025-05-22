@@ -57,7 +57,8 @@ const TendersPage = () => {
   const { showToast } = useToast()
   const [search, setSearch] = useState('')
   const [data, setData] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
   const [deleteData, setDelete] = useState({
     modal: false,
     itemId: null,
@@ -75,14 +76,14 @@ const TendersPage = () => {
     }))
   }
 
-  async function getOrderData() {
+  async function getOrderData() {``
     try {
       const { data: responsedata } = await ApiManager({
-        path: 'orders',
+        path: `orders?limit=10&page=${page}`,
         method: 'get',
       })
 
-      setData(responsedata)
+      setData(responsedata || []);
     } catch (error) {
       console.log(error, 'errors')
     } finally {
@@ -158,7 +159,7 @@ const TendersPage = () => {
         </IconButton>
         <IconButton
           onClick={() => {
-            router.push(`/admin/orders/create?${JSON.stringify(item)}`)
+            router.push(`/admin/orders/create?item=${JSON.stringify(item)}`)
           }}
         >
           <EditIcon color="primary" />
@@ -235,10 +236,10 @@ const TendersPage = () => {
             ))}
             spanTd={transactionsThLabels.length}
             page={data?.current_page}
-            totalPages={data?.total}
-            // callBack={loadMore}
+            totalPages={data?.last_page}
+            callBack={setPage}
             isLoading={loading}
-            isContent={10}
+            isContent={data?.data?.length}
           >
             {data?.data?.map((item, i) => {
               return <Fragment key={i + 1}>{renderRow(item, i)}</Fragment>

@@ -5,7 +5,7 @@ import InputField from '@/shared/form-control/InputField'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import UIButton from '@/shared/pure-components/button/button'
 import { Grid2, Stack, Typography } from '@mui/material'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { names } from '../../../../../../.next/server/edge/chunks/_570db516._'
 import SelectBox from '@/shared/form-control/select-box'
 import UIDatePicker from '@/shared/form-control/DatePicker'
@@ -13,7 +13,8 @@ import { useForm } from 'react-hook-form'
 import ApiManager from '@/shared/hoc/useApiManager'
 import { PaidIcon } from '@mui/icons-material/Paid'
 import { useToast } from '@/shared/context/ToastContext'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import dayjs from 'dayjs'
 
 const options = [
   {
@@ -22,15 +23,39 @@ const options = [
   },
 ]
 
+const orderStatus = [
+  {
+    label: 'Pending',
+    value: 'Pending',
+  },
+  {
+    label: 'In Progress',
+    value: 'In Progress',
+  },
+  {
+    label: 'Cancelled',
+    value: 'Cancelled',
+  },
+  {
+    label: 'Completed',
+    value: 'Completed',
+  },
+]
+
 const CreateOrders = () => {
   const { showToast } = useToast()
+  const [loading, setLoading] = useState(false)
   const router = useRouter()
-  const item = router.query
+  const searchParams = useSearchParams()
+  const item = searchParams && JSON.parse(searchParams?.get('item'))
+
+  // This will be logged on the server during the initial render
+  // and on the client on subsequent navigations.
   const {
     control,
     handleSubmit,
     reset,
-    formState: { errors, isLoading },
+    formState: { errors },
   } = useForm()
 
   useEffect(() => {
@@ -46,25 +71,37 @@ const CreateOrders = () => {
       product_name: item?.product?.name,
       product_price: item?.product?.price,
       product_quantity: item?.product_quantity,
+      status: item?.status,
       product_category: item?.product?.category,
-      delivery_time: item?.delivery_time,
+      delivery_time: item?.delivery_time ? dayjs(item.delivery_time) : null,
       product_description: item?.product?.description,
     })
   }, [])
 
   async function handleCreateOrder(data) {
+    setLoading(true)
+    const path = item ? `orders/${item.id}` : 'orders'
+    const method = item ? 'patch' : 'post'
     try {
       const { data: responsedata } = await ApiManager({
-        path: 'orders',
-        method: 'post',
+        path,
+        method,
         params: data,
       })
 
-      showToast('Order Created Successfully', 'success')
+      showToast(
+        item ? 'Order Updated Successfully' : 'Order Created Successfully',
+        'success'
+      )
       router.push('/admin/orders')
     } catch (error) {
       console.log(errors, 'errors')
-      showToast('Failed to Create Order', 'error')
+      showToast(
+        item ? 'Failed to Update Order' : 'Failed to Create Order',
+        'error'
+      )
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -181,6 +218,7 @@ const CreateOrders = () => {
         </Grid2>
         <Grid2 item size={6}>
           <SelectBox
+            initValue={item?.product?.category}
             name={'product_category'}
             control={control}
             label={'Vendors'}
@@ -189,6 +227,19 @@ const CreateOrders = () => {
             minWidth="100%"
           />
         </Grid2>
+        {item ? (
+          <Grid2 item size={6}>
+            <SelectBox
+              name={'status'}
+              initValue={item?.status}
+              control={control}
+              label={'Status'}
+              size="small"
+              items={orderStatus}
+              minWidth="100%"
+            />
+          </Grid2>
+        ) : null}
         <Grid2 item size={6}>
           <UIDatePicker
             control={control}
@@ -214,7 +265,7 @@ const CreateOrders = () => {
             <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
               Cancel
             </UIButton>
-            <UIButton type="submit" isLoading={isLoading}>
+            <UIButton type="submit" isLoading={loading}>
               Submit
             </UIButton>
           </Stack>
