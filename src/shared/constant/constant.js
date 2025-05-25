@@ -20,6 +20,21 @@ export const DRAWER_BREAK_POINT = '(min-width:1000px)'
 export const DRAWER_WIDTH = { xs: 260, md: 220, lg: 260 }
 export const FLOW_SPACER = { md: 4, xs: 2 }
 
+export const BrandOptions = [
+  {
+    label: 'Zara',
+    value: 'zara',
+  },
+  {
+    label: 'Sheens',
+    value: 'sheens',
+  },
+  {
+    label: 'Shahzaib Saeed',
+    value: 'shahzaib_saeed',
+  },
+]
+
 export let status = {
   Pending: { label: 'Pending', color: '#B0BEC5', icon: EditNote },
   in_progress: {
@@ -49,6 +64,25 @@ export let status = {
   PAID: { label: 'Paid', color: '#90EE90' },
   total_count: { label: 'Total', color: '#87CEEB' },
 }
+
+export const orderStatus = [
+  {
+    label: 'Pending',
+    value: 'Pending',
+  },
+  {
+    label: 'In Progress',
+    value: 'In Progress',
+  },
+  {
+    label: 'Cancelled',
+    value: 'Cancelled',
+  },
+  {
+    label: 'Completed',
+    value: 'Completed',
+  },
+]
 
 export const transactionStatus = [
   { label: 'All', value: '' },
@@ -137,9 +171,7 @@ export function getNotificationRoute(role, entityType, entityId) {
   }
 }
 
-export const ProfileMenus = [
-  { id: 2, path: '/login', label: 'Logout' },
-]
+export const ProfileMenus = [{ id: 2, path: '/login', label: 'Logout' }]
 
 export const getProfileCompletePercentage = (profile) => {
   let totalPercentageByDefault = 50

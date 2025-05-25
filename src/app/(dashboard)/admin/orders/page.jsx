@@ -1,9 +1,15 @@
 'use client'
 import { DeleteIcon, EditIcon, RemoveRedEyeIcon } from '@/assests'
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
-import { FLOW_SPACER, status } from '@/shared/constant/constant'
+import {
+  BrandOptions,
+  FLOW_SPACER,
+  orderStatus,
+  status,
+} from '@/shared/constant/constant'
 import { useToast } from '@/shared/context/ToastContext'
 import InputField from '@/shared/form-control/InputField'
+import SelectBox from '@/shared/form-control/select-box'
 import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
 import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/ConfirmationModel'
@@ -23,7 +29,7 @@ const transactionsThLabels = [
   'Status',
   'Product Name',
   'Product Price',
-  'Product Category',
+  'Brand',
   'Action',
 ]
 
@@ -63,6 +69,10 @@ const TendersPage = () => {
     modal: false,
     itemId: null,
   })
+  const [filters, setFilters] = useState({
+    status: null,
+    brand: null,
+  })
 
   const filteredTenders = fakeTenders.filter((tender) =>
     tender.title.toLowerCase().includes(search.toLowerCase())
@@ -82,6 +92,11 @@ const TendersPage = () => {
       const { data: responsedata } = await ApiManager({
         path: `orders?limit=10&page=${page}`,
         method: 'get',
+        params: {
+          limit: 10,
+          page: page,
+          ...filters,
+        },
       })
 
       setData(responsedata || [])
@@ -94,7 +109,7 @@ const TendersPage = () => {
 
   useEffect(() => {
     getOrderData()
-  }, [page])
+  }, [page, filters])
 
   const handleDeleteOrder = async () => {
     if (!deleteData?.itemId) return
@@ -159,7 +174,7 @@ const TendersPage = () => {
         <Typography>{item?.product?.price}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.product?.category}</Typography>
+        <Typography>{item?.product?.brand}</Typography>
       </TableCell>
       <TableCell size="small">
         <IconButton
@@ -201,7 +216,6 @@ const TendersPage = () => {
           My Orders
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-          <InputField label="Search here..." size="small" name="search" />
           <UIButton
             // startIcon={<AddIcon />}
             callback={() => router.push('/admin/orders/create')}
@@ -225,6 +239,23 @@ const TendersPage = () => {
           <Typography variant="body1" fontWeight="medium">
             Filter By:
           </Typography>
+          <SelectBox
+            label={'Brands'}
+            size="small"
+            items={BrandOptions}
+            handleChange={(e) => setFilters(prev => ({...prev, brand: e.target.value}))}
+            minWidth="240px"
+          />
+          <SelectBox
+            // initValue={item?.product?.category}
+            // name={'product_category'}
+            // control={control}
+            label={'Status'}
+            size="small"
+            items={orderStatus}
+            handleChange={(e) => setFilters(prev => ({...prev, status: e.target.value}))}
+            minWidth="240px"
+          />
         </Stack>
 
         <Stack data-role="content">

@@ -18,7 +18,6 @@ const options = [
 ]
 
 const CreateShipments = () => {
-
   return (
     <Stack spacing={FLOW_SPACER}>
       {/* Back Button */}
@@ -41,25 +40,57 @@ const CreateShipments = () => {
       {/* Forms */}
       <Grid2 container spacing={2}>
         <Grid2 item size={6}>
-          <InputField label="Customer Name" size="small" />
+          <InputField
+            label="Customer Name"
+            size="small"
+            sx={{ backgroundColor: 'white' }}
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Customer Address" size="small" />
+          <InputField
+            label="Customer Address"
+            size="small"
+            sx={{ backgroundColor: 'white' }}
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Phone Number" size="small" type="number" />
+          <InputField
+            label="Phone Number"
+            size="small"
+            type="number"
+            sx={{ backgroundColor: 'white' }}
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Email" size="small" type="email" />
+          <InputField
+            label="Email"
+            size="small"
+            type="email"
+            sx={{ backgroundColor: 'white' }}
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Product Name" size="small" />
+          <InputField
+            label="Product Name"
+            size="small"
+            sx={{ backgroundColor: 'white' }}
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Product Price" size="small" type="number" />
+          <InputField
+            label="Product Price"
+            size="small"
+            type="number"
+            sx={{ backgroundColor: 'white' }}
+          />
         </Grid2>
         <Grid2 item size={6}>
-          <InputField label="Product Quantity" size="small" type="number" />
+          <InputField
+            label="Product Quantity"
+            size="small"
+            type="number"
+            sx={{ backgroundColor: 'white' }}
+          />
         </Grid2>
         <Grid2 item size={6}>
           <SelectBox
@@ -67,6 +98,7 @@ const CreateShipments = () => {
             size="small"
             items={options}
             minWidth="100%"
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
@@ -79,6 +111,7 @@ const CreateShipments = () => {
             min={6}
             multiline={true}
             minRows={6}
+            sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
 
@@ -91,7 +124,6 @@ const CreateShipments = () => {
           </Stack>
         </Grid2>
       </Grid2>
-
     </Stack>
   )
 }

@@ -1,46 +1,22 @@
 'use client'
 
-import { FLOW_SPACER } from '@/shared/constant/constant'
+import {
+  BrandOptions,
+  FLOW_SPACER,
+  orderStatus,
+} from '@/shared/constant/constant'
+import { useToast } from '@/shared/context/ToastContext'
+import UIDatePicker from '@/shared/form-control/DatePicker'
 import InputField from '@/shared/form-control/InputField'
+import SelectBox from '@/shared/form-control/select-box'
+import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import UIButton from '@/shared/pure-components/button/button'
 import { Grid2, Stack, Typography } from '@mui/material'
-import React, { useEffect, useState } from 'react'
-import { names } from '../../../../../../.next/server/edge/chunks/_570db516._'
-import SelectBox from '@/shared/form-control/select-box'
-import UIDatePicker from '@/shared/form-control/DatePicker'
-import { useForm } from 'react-hook-form'
-import ApiManager from '@/shared/hoc/useApiManager'
-import { PaidIcon } from '@mui/icons-material/Paid'
-import { useToast } from '@/shared/context/ToastContext'
-import { useRouter, useSearchParams } from 'next/navigation'
 import dayjs from 'dayjs'
-
-const options = [
-  {
-    label: 'Cash On Delivery (cod)',
-    value: 'cash_on_delivery',
-  },
-]
-
-const orderStatus = [
-  {
-    label: 'Pending',
-    value: 'Pending',
-  },
-  {
-    label: 'In Progress',
-    value: 'In Progress',
-  },
-  {
-    label: 'Cancelled',
-    value: 'Cancelled',
-  },
-  {
-    label: 'Completed',
-    value: 'Completed',
-  },
-]
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 
 const CreateOrders = () => {
   const { showToast } = useToast()
@@ -219,11 +195,11 @@ const CreateOrders = () => {
         <Grid2 item size={6}>
           <SelectBox
             initValue={item?.product?.category}
-            name={'product_category'}
+            name={'brand'}
             control={control}
-            label={'Vendors'}
+            label={'Brands'}
             size="small"
-            items={options}
+            items={BrandOptions}
             minWidth="100%"
           />
         </Grid2>
