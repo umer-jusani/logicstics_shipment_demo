@@ -57,8 +57,8 @@ const TendersPage = () => {
   const { showToast } = useToast()
   const [search, setSearch] = useState('')
   const [data, setData] = useState([])
-  const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
   const [deleteData, setDelete] = useState({
     modal: false,
     itemId: null,
@@ -72,18 +72,19 @@ const TendersPage = () => {
     setDelete((prev) => ({
       ...prev,
       modal: !prev.modal,
-      itemId: ele.id ?? null,
+      itemId: ele?.id ?? null,
     }))
   }
 
-  async function getOrderData() {``
+  async function getOrderData() {
+    ;``
     try {
       const { data: responsedata } = await ApiManager({
         path: `orders?limit=10&page=${page}`,
         method: 'get',
       })
 
-      setData(responsedata || []);
+      setData(responsedata || [])
     } catch (error) {
       console.log(error, 'errors')
     } finally {
@@ -93,10 +94,10 @@ const TendersPage = () => {
 
   useEffect(() => {
     getOrderData()
-  }, [])
+  }, [page])
 
   const handleDeleteOrder = async () => {
-    // if (!deleteData?.itemId) return;
+    if (!deleteData?.itemId) return
     setLoading(true)
     try {
       const { data: responsedata } = await ApiManager({
@@ -104,14 +105,21 @@ const TendersPage = () => {
         method: 'delete',
       })
 
+      let filteredData = data.data?.filter(
+        (ele) => ele?.id !== deleteData?.itemId
+      )
+      setData((prev) => ({
+        ...prev,
+        data: filteredData,
+      }))
       showToast('Order Deleted Successfully', 'success')
 
       // data.filter
     } catch (error) {
       console.log(error)
     } finally {
-      setLoading(false)
       toggleConfirmationModal()
+      setLoading(false)
     }
   }
 
@@ -154,7 +162,13 @@ const TendersPage = () => {
         <Typography>{item?.product?.category}</Typography>
       </TableCell>
       <TableCell size="small">
-        <IconButton>
+        <IconButton
+          onClick={() => {
+            router.push(
+              `/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`
+            )
+          }}
+        >
           <RemoveRedEyeIcon color="primary" />
         </IconButton>
         <IconButton
