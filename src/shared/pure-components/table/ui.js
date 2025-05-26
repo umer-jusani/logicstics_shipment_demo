@@ -53,6 +53,7 @@ export const StyledTableRow = styled(TableRow)(({ theme }) => ({
   boxShadow: '0px 6px 43px -20px rgba(0,0,0,0.3)',
   background: 'white !important',
   transition: '0.5s',
+  cursor: "pointer"
 }))
 
 export const StyledPaginationBox = styled(Box)({

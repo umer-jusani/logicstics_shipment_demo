@@ -109,13 +109,16 @@ let data = [
   },
 ]
 
-const label = { inputProps: { 'aria-label': 'Checkbox demo' } }
+const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
 const CreateShipments = () => {
-  const [selOrders, setOrders] = useState([])
-  const router = useRouter()
+  const [selOrders, setOrders] = useState([]);
+  const router = useRouter();
+  const selectedOrdersTotal = data
+    .filter(order => selOrders.includes(order.id))
+    .reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
 
-  console.log(selOrders, 'selOrders')
+  console.log(selectedOrdersTotal, "selectedOrdersTotal")
 
   function handleSelectOrder(id, selectAll) {
     setOrders((prev) => {
@@ -130,16 +133,14 @@ const CreateShipments = () => {
   }
 
   const renderRow = (item, index) => (
-    <StyledTableRow key={index}>
+    <StyledTableRow key={index} onClick={() => handleSelectOrder(item.id)}>
       <TableCell
         size="small"
-        sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
       >
-        <Checkbox {...label} onClick={() => handleSelectOrder(item.id)} />
+        <Checkbox checked={selOrders.includes(item.id)} {...label} onClick={() => handleSelectOrder(item.id)} />
       </TableCell>
       <TableCell
         size="small"
-        sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
       >
         <Typography variant="body1">{item.customer?.name}</Typography>
       </TableCell>
@@ -204,7 +205,6 @@ const CreateShipments = () => {
         >
           Create Shipment
         </Typography>
-
         <Chip
           label={`Select Order (${selOrders?.length})`}
           size='medium'
@@ -238,7 +238,7 @@ const CreateShipments = () => {
         </Grid2>
         <Grid2 item size={6}>
           <InputField
-            label="Cost"
+            label="Shipment Cost"
             size="small"
             type="number"
             sx={{ backgroundColor: 'white' }}
@@ -265,11 +265,42 @@ const CreateShipments = () => {
           />
         </Grid2>
         <Grid2 item size={12}>
-          <Stack gap={2} direction={'row'} justifyContent={'flex-end'} mt={4}>
-            <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
-              Cancel
-            </UIButton>
-            <UIButton type="submit" disabled={!selOrders?.length}>Submit</UIButton>
+          <Stack gap={2} direction="column" alignItems="flex-end" mt={1}>
+            {/* Subtotal Display */}
+            {selOrders.length > 0 && (
+              <Stack
+                direction="row"
+                alignItems="center"
+                gap={1}
+                sx={{
+                  backgroundColor: 'grey.100',
+                  px: 3,
+                  py: 1.5,
+                  borderRadius: 1,
+                  border: '1px solid',
+                  borderColor: 'divider'
+                }}
+              >
+                <Typography variant="subtitle1" color="text.secondary">
+                  Subtotal:
+                </Typography>
+                <Typography
+                  variant="h6"
+                  color="primary.main"
+                  fontWeight="bold"
+                >
+                  {selectedOrdersTotal.toFixed(2)}
+                </Typography>
+              </Stack>
+            )}
+
+            {/* Buttons */}
+            <Stack direction="row" gap={2}>
+              <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
+                Cancel
+              </UIButton>
+              <UIButton type="submit" disabled={!selOrders?.length}>Submit</UIButton>
+            </Stack>
           </Stack>
         </Grid2>
       </Grid2>
