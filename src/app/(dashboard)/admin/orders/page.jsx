@@ -21,6 +21,7 @@ import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
 const transactionsThLabels = [
+  "",
   'Customer Name',
   'Customer Address',
   'City',
@@ -33,30 +34,6 @@ const transactionsThLabels = [
   'Action',
 ]
 
-const fakeTenders = [
-  {
-    id: 1,
-    title: 'Build Bridge Project',
-    tender_budget_amount: 500000,
-    quantity: 1,
-    tender_status: 'open',
-    bid_deadline: dayjs().add(5, 'day').toISOString(),
-    created_at: dayjs().subtract(3, 'day').toISOString(),
-    dropoff_address: { country: 'USA' },
-    size: { range: 'Large' },
-  },
-  {
-    id: 2,
-    title: 'Road Repair Contract',
-    tender_budget_amount: 200000,
-    quantity: 1,
-    tender_status: 'closed',
-    bid_deadline: dayjs().subtract(1, 'day').toISOString(),
-    created_at: dayjs().subtract(10, 'day').toISOString(),
-    dropoff_address: { country: 'Canada' },
-    size: { range: 'Medium' },
-  },
-]
 
 const TendersPage = () => {
   const router = useRouter()
@@ -74,10 +51,6 @@ const TendersPage = () => {
     brand: null,
   })
 
-  const filteredTenders = fakeTenders.filter((tender) =>
-    tender.title.toLowerCase().includes(search.toLowerCase())
-  )
-
   const toggleConfirmationModal = (ele) => {
     setDelete((prev) => ({
       ...prev,
@@ -87,7 +60,6 @@ const TendersPage = () => {
   }
 
   async function getOrderData() {
-    ;``
     try {
       const { data: responsedata } = await ApiManager({
         path: `orders?limit=10&page=${page}`,
