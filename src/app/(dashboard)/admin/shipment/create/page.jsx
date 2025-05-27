@@ -109,6 +109,12 @@ let data = [
   },
 ]
 
+const status = {
+  Pending: { label: 'Pending', color: 'warning.light' },
+  Completed: { label: 'Completed', color: 'success.light' },
+  Cancelled: { label: 'Cancelled', color: 'error.light' },
+}
+
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
 const CreateShipments = () => {
@@ -118,9 +124,9 @@ const CreateShipments = () => {
     .filter(order => selOrders.includes(order.id))
     .reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
 
-  console.log(selectedOrdersTotal, "selectedOrdersTotal")
+  const allSelected = selOrders.length === data.length;
 
-  function handleSelectOrder(id, selectAll) {
+  function handleSelectOrder(id) {
     setOrders((prev) => {
       let isHave = prev.includes(id)
 
@@ -132,16 +138,27 @@ const CreateShipments = () => {
     })
   }
 
+  function handleSelectAll() {
+    if (allSelected) {
+      setOrders([]);
+    } else {
+      setOrders(data.map(item => item.id));
+    }
+  }
+
   const renderRow = (item, index) => (
     <StyledTableRow key={index} onClick={() => handleSelectOrder(item.id)}>
-      <TableCell
-        size="small"
-      >
-        <Checkbox checked={selOrders.includes(item.id)} {...label} onClick={() => handleSelectOrder(item.id)} />
+      <TableCell size="small">
+        <Checkbox 
+          checked={selOrders.includes(item.id)} 
+          {...label} 
+          onClick={(e) => {
+            e.stopPropagation();
+            handleSelectOrder(item.id);
+          }} 
+        />
       </TableCell>
-      <TableCell
-        size="small"
-      >
+      <TableCell size="small">
         <Typography variant="body1">{item.customer?.name}</Typography>
       </TableCell>
       <TableCell size="small">
@@ -166,7 +183,7 @@ const CreateShipments = () => {
         />
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.product?.name}ss</Typography>
+        <Typography>{item?.product?.name}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>{item?.product?.price}</Typography>
@@ -176,7 +193,8 @@ const CreateShipments = () => {
       </TableCell>
       <TableCell size="small">
         <IconButton
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation();
             router.push(
               `/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`
             )
@@ -315,6 +333,7 @@ const CreateShipments = () => {
           gap={2}
           flexWrap="wrap"
           alignItems={'center'}
+          justifyContent="space-between"
         >
           <Typography
             variant="h4"
@@ -323,6 +342,20 @@ const CreateShipments = () => {
           >
             Pending Orders
           </Typography>
+          
+          {data.length > 0 && (
+            <Stack direction="row" alignItems="center" gap={1}>
+              <Checkbox
+                checked={allSelected}
+                indeterminate={selOrders.length > 0 && !allSelected}
+                onChange={handleSelectAll}
+                {...label}
+              />
+              <Typography variant="body1">
+                {allSelected ? 'Deselect All' : 'Select All'}
+              </Typography>
+            </Stack>
+          )}
         </Stack>
 
         <Stack data-role="content">
@@ -348,9 +381,6 @@ const CreateShipments = () => {
             ))}
             spanTd={transactionsThLabels.length}
             page={1}
-            // totalPages={2}
-            // callBack={setPage}
-            // isLoading={loading}
             isContent={4}
           >
             {data?.map((item, i) => {
