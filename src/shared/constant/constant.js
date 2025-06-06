@@ -37,32 +37,13 @@ export const BrandOptions = [
 
 export let status = {
   Pending: { label: 'Pending', color: '#B0BEC5', icon: EditNote },
-  in_progress: {
+  "In Progress": {
     label: 'In Progress',
     color: '#FFD580',
     icon: PendingActions,
   },
   cancelled: { label: 'Cancelled', color: '#90EE90', icon: CheckCircle },
   rejected: { label: 'Rejected', color: '#FFB6C1', icon: Cancel },
-  in_active: { label: 'In Active', color: '#BDBDBD', icon: Block },
-  inactive: { label: 'In Active', color: '#BDBDBD', icon: Block },
-  active: { label: 'Active', color: '#90EE90', icon: CheckCircle },
-  in_transaction: {
-    label: 'In Transaction',
-    color: '#ADD8E6',
-    icon: CompareArrows,
-  },
-  in_progress: { label: 'In Progress', color: '#D8BFD8', icon: Cached },
-  delivered: { label: 'Delivered', color: '#AFEEEE', icon: LocalShipping },
-  received: { label: 'Received', color: '#C3FDB8', icon: MarkEmailRead },
-  created: { label: 'Created', color: '#C3FDB8', icon: AddCircle },
-  accepted: { label: 'Accepted', color: '#90EE90', icon: ThumbUp },
-  pending: { label: 'Pending', color: '#FFD580' },
-  success: { label: 'Success', color: '#90EE90' },
-  failed: { label: 'Failed', color: '#FFB6C1' },
-  REVERSED: { label: 'Reversed', color: '#FFB6C1' },
-  PAID: { label: 'Paid', color: '#90EE90' },
-  total_count: { label: 'Total', color: '#87CEEB' },
 }
 
 export const orderStatus = [

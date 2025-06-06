@@ -2,6 +2,7 @@
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER } from '@/shared/constant/constant'
 import InputField from '@/shared/form-control/InputField'
+import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
@@ -13,52 +14,45 @@ import {
 } from '@mui/material'
 import dayjs from 'dayjs'
 import { useRouter } from 'next/navigation'
-import { Fragment } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 const transactionsThLabels = [
-  'Title',
-  'Tender Budget Amount',
-  'Quantity',
-  'Status',
-  'Bid Deadline',
+  'Brand',
+  'Shipment Price',
+  'Product Quantity',
+  'Arriving Time',
   'Created At',
-  'Country',
-  'Size',
   'Action',
 ]
 
-const fakeTenders = [
-  {
-    id: 1,
-    title: 'Build Bridge Project',
-    tender_budget_amount: 500000,
-    quantity: 1,
-    tender_status: 'open',
-    bid_deadline: dayjs().add(5, 'day').toISOString(),
-    created_at: dayjs().subtract(3, 'day').toISOString(),
-    dropoff_address: { country: 'USA' },
-    size: { range: 'Large' },
-  },
-  {
-    id: 2,
-    title: 'Road Repair Contract',
-    tender_budget_amount: 200000,
-    quantity: 1,
-    tender_status: 'closed',
-    bid_deadline: dayjs().subtract(1, 'day').toISOString(),
-    created_at: dayjs().subtract(10, 'day').toISOString(),
-    dropoff_address: { country: 'Canada' },
-    size: { range: 'Medium' },
-  },
-]
-
-const status = {
-  open: { label: 'Open', color: '#4caf50' },
-  closed: { label: 'Closed', color: '#f44336' },
-}
-
 const TendersPage = () => {
-  const router = useRouter()
+  const router = useRouter();
+  const [data, setData] = useState({})
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+
+  async function getShipmentsData() {
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: `shipments`,
+        method: 'get',
+        params: {
+          limit: 10,
+          page: page,
+        }
+      })
+
+      setData(responsedata || {})
+    } catch (error) {
+      console.log(error, 'errors')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    getShipmentsData()
+  }, [])
 
 
   const renderRow = (item, index) => (
@@ -67,33 +61,23 @@ const TendersPage = () => {
         size="small"
         sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
       >
-        {item.title}
+        <Typography>{item.brand}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{'$' + item.tender_budget_amount}</Typography>
+        <Typography>{item?.price}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item.quantity}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Chip
-          label={status[item.tender_status]?.label}
-          sx={{
-            textTransform: 'capitalize',
-            bgcolor: status[item.tender_status].color,
-          }}
-        />
+        <Typography>{item?.product_quantity}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>
-          {dayjs(item.created_at).format('YYYY-MM-DD')}
+          {dayjs(item?.arriving_time_date).format('YYYY-MM-DD')}
         </Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item.dropoff_address.country}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Typography>{item.size.range}</Typography>
+        <Typography>
+          {dayjs(item?.created_at).format('YYYY-MM-DD')}
+        </Typography>
       </TableCell>
       <TableCell size="small">
         <UIButton
@@ -173,13 +157,13 @@ const TendersPage = () => {
               </TableCell>
             ))}
             spanTd={transactionsThLabels.length}
-            // page={page}
-            // totalPages={totalPage}
-            // callBack={loadMore}
-            // isLoading={loading}
-            // isContent={transactions?.length}
+            page={data?.current_page}
+            // totalPages={data?.last_page}
+            // callBack={setPage}
+            isLoading={loading}
+            isContent={12}
           >
-            {fakeTenders?.map((item, i) => {
+            {data?.data?.map((item, i) => {
               return <Fragment key={i + 1}>{renderRow(item, i)}</Fragment>
             })}
           </TableContainer>

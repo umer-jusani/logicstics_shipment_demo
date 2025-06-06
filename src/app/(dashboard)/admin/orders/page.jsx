@@ -8,7 +8,6 @@ import {
   status,
 } from '@/shared/constant/constant'
 import { useToast } from '@/shared/context/ToastContext'
-import InputField from '@/shared/form-control/InputField'
 import SelectBox from '@/shared/form-control/select-box'
 import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
@@ -16,12 +15,11 @@ import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/Confir
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
 import { Chip, IconButton, Stack, TableCell, Typography } from '@mui/material'
-import dayjs from 'dayjs'
 import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
 const transactionsThLabels = [
-  "",
+  'Order Id',
   'Customer Name',
   'Customer Address',
   'City',
@@ -34,11 +32,9 @@ const transactionsThLabels = [
   'Action',
 ]
 
-
 const TendersPage = () => {
   const router = useRouter()
   const { showToast } = useToast()
-  const [search, setSearch] = useState('')
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -112,6 +108,9 @@ const TendersPage = () => {
 
   const renderRow = (item, index) => (
     <StyledTableRow key={index}>
+      <TableCell size="small">
+        <Typography>{item?.id}</Typography>
+      </TableCell>
       <TableCell
         size="small"
         sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
@@ -135,6 +134,7 @@ const TendersPage = () => {
           label={status[item?.status]?.label}
           sx={{
             textTransform: 'capitalize',
+            fontWeight: "medium",
             bgcolor: status[item?.status]?.color,
           }}
         />
@@ -215,7 +215,7 @@ const TendersPage = () => {
             label={'Brands'}
             size="small"
             items={BrandOptions}
-            handleChange={(e) => setFilters(prev => ({...prev, brand: e.target.value}))}
+            handleChange={(e) => setFilters(prev => ({ ...prev, brand: e.target.value }))}
             minWidth="240px"
           />
           <SelectBox
@@ -225,7 +225,7 @@ const TendersPage = () => {
             label={'Status'}
             size="small"
             items={orderStatus}
-            handleChange={(e) => setFilters(prev => ({...prev, status: e.target.value}))}
+            handleChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
             minWidth="240px"
           />
         </Stack>

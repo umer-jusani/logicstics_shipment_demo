@@ -2,10 +2,11 @@
 
 import { RemoveRedEyeIcon } from '@/assests'
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
-import { BrandOptions, FLOW_SPACER } from '@/shared/constant/constant'
+import { BrandOptions, FLOW_SPACER, status } from '@/shared/constant/constant'
 import UIDatePicker from '@/shared/form-control/DatePicker'
 import InputField from '@/shared/form-control/InputField'
 import SelectBox from '@/shared/form-control/select-box'
+import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import UIButton from '@/shared/pure-components/button/button'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
@@ -20,10 +21,12 @@ import {
   Typography,
 } from '@mui/material'
 import { useRouter } from 'next/navigation'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 
 const transactionsThLabels = [
   'Select',
+  "Order Id",
   'Customer Name',
   'Customer Address',
   'City',
@@ -36,99 +39,55 @@ const transactionsThLabels = [
   'Action',
 ]
 
-let data = [
-  {
-    id: 22,
-    customer_id: 30,
-    product_id: 26,
-    product_quantity: 394,
-    delivery_time: '2025-05-29 19:00:00',
-    shipment_id: null,
-    status: 'Pending',
-    created_at: '2025-05-25T15:37:38.000000Z',
-    updated_at: '2025-05-25T15:37:38.000000Z',
-    deleted_at: null,
-    customer: {
-      id: 30,
-      name: 'gusen@mailinator.com',
-      address: 'haqisiz@mailinator.com',
-      city: 'lejys@mailinator.com',
-      phone_number: '180',
-      email: 'romyhido@mailinator.com',
-      payment_method: 'husenowuq@mailinator.com',
-      created_at: '2025-05-25T15:37:38.000000Z',
-      updated_at: '2025-05-25T15:37:38.000000Z',
-      deleted_at: null,
-    },
-    product: {
-      id: 26,
-      name: 'gize@mailinator.com',
-      description: 'Qui sed mollitia mag',
-      price: '352.00',
-      category: 'cash_on_delivery',
-      created_at: '2025-05-25T15:37:38.000000Z',
-      updated_at: '2025-05-25T15:37:38.000000Z',
-      deleted_at: null,
-    },
-    shipment: null,
-  },
-  {
-    id: 23,
-    customer_id: 30,
-    product_id: 26,
-    product_quantity: 394,
-    delivery_time: '2025-05-29 19:00:00',
-    shipment_id: null,
-    status: 'Pending',
-    created_at: '2025-05-25T15:37:38.000000Z',
-    updated_at: '2025-05-25T15:37:38.000000Z',
-    deleted_at: null,
-    customer: {
-      id: 30,
-      name: 'gusen@mailinator.com',
-      address: 'haqisiz@mailinator.com',
-      city: 'lejys@mailinator.com',
-      phone_number: '180',
-      email: 'romyhido@mailinator.com',
-      payment_method: 'husenowuq@mailinator.com',
-      created_at: '2025-05-25T15:37:38.000000Z',
-      updated_at: '2025-05-25T15:37:38.000000Z',
-      deleted_at: null,
-    },
-    product: {
-      id: 26,
-      name: 'gize@mailinator.com',
-      description: 'Qui sed mollitia mag',
-      price: '352.00',
-      category: 'cash_on_delivery',
-      created_at: '2025-05-25T15:37:38.000000Z',
-      updated_at: '2025-05-25T15:37:38.000000Z',
-      deleted_at: null,
-    },
-    shipment: null,
-  },
-]
-
-const status = {
-  Pending: { label: 'Pending', color: 'warning.light' },
-  Completed: { label: 'Completed', color: 'success.light' },
-  Cancelled: { label: 'Cancelled', color: 'error.light' },
-}
-
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
 const CreateShipments = () => {
   const [selOrders, setOrders] = useState([]);
+  const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState({
+    status: "Pending",
+    brand: null,
+  })
+  const [data, setData] = useState({ data: [], total: 0 })
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const selectedOrdersTotal = data
-    .filter(order => selOrders.includes(order.id))
-    .reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
-
+  const selectedOrdersTotal = data && data?.data?.filter(order => selOrders.includes(order.id))?.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
   const allSelected = selOrders.length === data.length;
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm()
+
+  async function getOrderData() {
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: `orders?limit=10&page=${page}`,
+        method: 'get',
+        params: {
+          limit: 10,
+          page: page,
+          ...filters
+        },
+      })
+      console.log(responsedata, 'responsedata')
+
+      setData(responsedata || [])
+    } catch (error) {
+      console.log(error, 'errors')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    getOrderData()
+  }, [page, filters])
 
   function handleSelectOrder(id) {
     setOrders((prev) => {
-      let isHave = prev.includes(id)
+      let isHave = prev.includes(id);
 
       if (isHave) {
         return prev.filter((ele) => ele !== id)
@@ -142,21 +101,24 @@ const CreateShipments = () => {
     if (allSelected) {
       setOrders([]);
     } else {
-      setOrders(data.map(item => item.id));
+      setOrders(data.map(item => item.id || []));
     }
   }
 
   const renderRow = (item, index) => (
     <StyledTableRow key={index} onClick={() => handleSelectOrder(item.id)}>
       <TableCell size="small">
-        <Checkbox 
-          checked={selOrders.includes(item.id)} 
-          {...label} 
+        <Checkbox
+          checked={selOrders.includes(item.id)}
+          {...label}
           onClick={(e) => {
             e.stopPropagation();
             handleSelectOrder(item.id);
-          }} 
+          }}
         />
+      </TableCell>
+      <TableCell size="small">
+        <Typography variant="body1">{item.id}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography variant="body1">{item.customer?.name}</Typography>
@@ -177,6 +139,7 @@ const CreateShipments = () => {
         <Chip
           label={status[item?.status]?.label}
           sx={{
+            fontWeight: "medium",
             textTransform: 'capitalize',
             bgcolor: status[item?.status]?.color,
           }}
@@ -205,6 +168,28 @@ const CreateShipments = () => {
       </TableCell>
     </StyledTableRow>
   )
+
+  async function handleCreateShipment(data) {
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: "/shipments",
+        method: "post",
+        params: { ...data, orders: selOrders },
+      })
+
+      // showToast(
+      //   item ? 'Order Updated Successfully' : 'Order Created Successfully',
+      //   'success'
+      // )
+      // router.push('/admin/orders')
+    } catch (error) {
+      console.log(errors, 'errors')
+      showToast(
+        item ? 'Failed to Update Order' : 'Failed to Create Order',
+        'error'
+      )
+    }
+  }
 
   return (
     <Stack spacing={FLOW_SPACER}>
@@ -236,9 +221,12 @@ const CreateShipments = () => {
       </Stack>
 
       {/* Forms */}
-      <Grid2 container spacing={2}>
+      <Grid2 container spacing={2} component={'form'}
+        onSubmit={handleSubmit(handleCreateShipment)}>
         <Grid2 item size={6}>
           <SelectBox
+            control={control}
+            name={"brand"}
             label={'Brands'}
             size="small"
             items={BrandOptions}
@@ -248,6 +236,8 @@ const CreateShipments = () => {
         </Grid2>
         <Grid2 item size={6}>
           <InputField
+            control={control}
+            name={"product_quantity"}
             label="Product Quantity"
             size="small"
             type="number"
@@ -256,6 +246,8 @@ const CreateShipments = () => {
         </Grid2>
         <Grid2 item size={6}>
           <InputField
+            control={control}
+            name={"price"}
             label="Shipment Cost"
             size="small"
             type="number"
@@ -264,16 +256,20 @@ const CreateShipments = () => {
         </Grid2>
         <Grid2 item size={6}>
           <InputField
+            control={control}
+            name={"product_name"}
             label="Product Name"
             size="small"
             sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
         <Grid2 item size={6}>
-          <UIDatePicker label={'Arriving Time'} />
+          <UIDatePicker label={'Arriving Time'} control={control} name='arriving_time_date' />
         </Grid2>
         <Grid2 item size={6}>
           <InputField
+            control={control}
+            name={"product_description"}
             label="Description"
             size="small"
             min={6}
@@ -342,7 +338,7 @@ const CreateShipments = () => {
           >
             Pending Orders
           </Typography>
-          
+
           {data.length > 0 && (
             <Stack direction="row" alignItems="center" gap={1}>
               <Checkbox
@@ -380,10 +376,13 @@ const CreateShipments = () => {
               </TableCell>
             ))}
             spanTd={transactionsThLabels.length}
-            page={1}
-            isContent={4}
+            page={data?.current_page}
+            totalPages={data?.last_page}
+            callBack={setPage}
+            isLoading={loading}
+            isContent={data?.data?.length}
           >
-            {data?.map((item, i) => {
+            {data?.data?.map((item, i) => {
               return <Fragment key={i + 1}>{renderRow(item, i)}</Fragment>
             })}
           </TableContainer>

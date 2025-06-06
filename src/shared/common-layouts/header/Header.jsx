@@ -13,9 +13,6 @@ const Header = () => {
   const dispatch = useDispatch()
   const { user } = useSelector((state) => state.appReducer)
   const { notificationCount } = useSelector((state) => state.appReducer)
-
-  console.log(user, 'user')
-
   const router = useRouter()
 
   return (
