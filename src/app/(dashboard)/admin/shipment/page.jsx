@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER } from '@/shared/constant/constant'
 import InputField from '@/shared/form-control/InputField'

@@ -1,14 +1,13 @@
 'use client'
 import { sideBarRoutes } from '@/app/routes'
-import { Logo, LogoutIcon, SettingsIcon } from '@/assests'
+import { Logo, LogoutIcon } from '@/assests'
 import {
-  DRAWER_WIDTH,
-  getProfileCompletePercentage,
+  DRAWER_WIDTH
 } from '@/shared/constant/constant'
 import { removeCookie } from '@/shared/helper/Cookies'
-import ProfileProgress from '@/shared/pure-components/progress-bar/ProfileProgress'
-import { setUser, toggleMenu } from '@/store/reducer'
-import { Box, Collapse, ListItem, Stack, useMediaQuery } from '@mui/material'
+import { toggleMenu } from '@/store/reducer'
+import { ExpandLess, ExpandMore } from '@mui/icons-material'
+import { Box, Collapse, ListItem, useMediaQuery } from '@mui/material'
 import Divider from '@mui/material/Divider'
 import Drawer from '@mui/material/Drawer'
 import List from '@mui/material/List'
@@ -21,10 +20,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import PropTypes from 'prop-types'
-import { useDispatch, useSelector } from 'react-redux'
-import { UiListItem } from './Ui'
-import { ExpandLess, ExpandMore } from '@mui/icons-material'
 import { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 
 const DrawerStyles = {
   '&.Mui-selected, &:hover': {
@@ -126,18 +123,6 @@ function ResponsiveDrawer(props) {
         <Divider sx={{ mb: 3 }} />
 
         {/* Progress Bar */}
-        {user?.role === 'organization' &&
-          getProfileCompletePercentage(user) !== 100 && (
-            <>
-              <Stack px={2} mb={3} spacing={-0.1}>
-                <ProfileProgress
-                  value={getProfileCompletePercentage(user)}
-                  height={8}
-                />
-              </Stack>
-              <Divider sx={{ mb: 3 }} />
-            </>
-          )}
 
         {/* Listing Routes */}
         <List sx={{ alignSelf: 'flex-end' }}>
