@@ -58,7 +58,7 @@ const TendersPage = () => {
   async function getOrderData() {
     try {
       const { data: responsedata } = await ApiManager({
-        path: `orders?limit=10&page=${page}`,
+        path: `orders`,
         method: 'get',
         params: {
           limit: 10,

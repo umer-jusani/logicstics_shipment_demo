@@ -1,22 +1,20 @@
 'use client';
-import { RemoveRedEyeIcon } from '@/assests';
-import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
-import { FLOW_SPACER } from '@/shared/constant/constant'
-import InputField from '@/shared/form-control/InputField'
-import ApiManager from '@/shared/hoc/useApiManager'
-import UIButton from '@/shared/pure-components/button/button'
-import TableContainer from '@/shared/pure-components/table/TableContainer'
-import { StyledTableRow } from '@/shared/pure-components/table/ui'
+import { EditIcon, RemoveRedEyeIcon } from '@/assests';
+import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper';
+import { FLOW_SPACER } from '@/shared/constant/constant';
+import ApiManager from '@/shared/hoc/useApiManager';
+import UIButton from '@/shared/pure-components/button/button';
+import TableContainer from '@/shared/pure-components/table/TableContainer';
+import { StyledTableRow } from '@/shared/pure-components/table/ui';
 import {
-  Chip,
   IconButton,
   Stack,
   TableCell,
   Typography
-} from '@mui/material'
-import dayjs from 'dayjs'
-import { useRouter } from 'next/navigation'
-import { Fragment, useEffect, useState } from 'react'
+} from '@mui/material';
+import dayjs from 'dayjs';
+import { useRouter } from 'next/navigation';
+import { Fragment, useEffect, useState } from 'react';
 
 const transactionsThLabels = [
   'Brand',
@@ -54,7 +52,7 @@ const TendersPage = () => {
 
   useEffect(() => {
     getShipmentsData()
-  }, [])
+  }, [page])
 
 
   const renderRow = (item, index) => (
@@ -84,6 +82,11 @@ const TendersPage = () => {
       <TableCell size="small">
         <IconButton>
           <RemoveRedEyeIcon color="primary" />
+        </IconButton>
+        <IconButton onClick={() => {
+          router.push(`/admin/shipment/create?item=${JSON.stringify(item)}`)
+        }} >
+          <EditIcon color="primary" />
         </IconButton>
       </TableCell>
     </StyledTableRow>
@@ -151,8 +154,8 @@ const TendersPage = () => {
             ))}
             spanTd={transactionsThLabels.length}
             page={data?.current_page}
-            // totalPages={data?.last_page}
-            // callBack={setPage}
+            totalPages={data?.last_page}
+            callBack={setPage}
             isLoading={loading}
             isContent={12}
           >

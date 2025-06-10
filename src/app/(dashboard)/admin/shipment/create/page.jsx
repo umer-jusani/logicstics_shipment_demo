@@ -20,14 +20,16 @@ import {
   TableCell,
   Typography,
 } from '@mui/material'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useToast } from '@/shared/context/ToastContext'
+import dayjs from 'dayjs'
 
 const transactionsThLabels = [
   'Select',
   "Order Id",
+  'Brand',
   'Customer Name',
   'Customer Address',
   'City',
@@ -36,42 +38,46 @@ const transactionsThLabels = [
   'Status',
   'Product Name',
   'Product Price',
-  'Brand',
   'Action',
 ]
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
 const CreateShipments = () => {
-  const [selOrders, setOrders] = useState([]);
-  const [page, setPage] = useState(1)
-  const [filters, setFilters] = useState({
-    status: "Pending",
-    brand: null,
-  })
-  const [data, setData] = useState({ data: [], total: 0 })
-  const [loading, setLoading] = useState(true);
-  const [BtnLoading, setBtnLoading] = useState(false);
-  const router = useRouter();
-  const selectedOrdersTotal = data && data?.data?.filter(order => selOrders.includes(order.id))?.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
-  const allSelected = selOrders.length === data.length;
   const {
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm()
-  const { showToast } = useToast()
+  const { showToast } = useToast();
+  const router = useRouter();
+  // states
+  const [selOrders, setOrders] = useState([]);
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState({ data: [], total: 0 })
+  const [loading, setLoading] = useState(true);
+  const [BtnLoading, setBtnLoading] = useState(false);
+  // route props
+  const searchParams = useSearchParams()
+  const item = searchParams && JSON.parse(searchParams?.get('item'))
+  let selectedOrdersTotal = selOrders?.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
+  const allSelected = selOrders.length === data.length;
+
+  console.log(item, "selOrders")
 
   async function getOrderData() {
+    setLoading(true)
     try {
       const { data: responsedata } = await ApiManager({
-        path: `orders?limit=10&page=${page}`,
+        path: `orders`,
         method: 'get',
         params: {
           limit: 10,
           page: page,
-          ...filters
+          status: "Pending",
+          brand: watch("brand") || null
         },
       })
       console.log(responsedata, 'responsedata')
@@ -80,22 +86,39 @@ const CreateShipments = () => {
     } catch (error) {
       console.log(error, 'errors')
     } finally {
+      setOrders(item?.orders || []);
+      selectedOrdersTotal = item?.orders?.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
       setLoading(false)
     }
   }
 
   useEffect(() => {
     getOrderData()
-  }, [page, filters])
+  }, [page, watch("brand")])
 
-  function handleSelectOrder(id) {
+  useEffect(() => {
+    if (!item) return
+
+    reset({
+      brand: item?.brand,
+      product_quantity: item?.product_quantity,
+      price: item?.price,
+      product_name: item?.product_name,
+      arriving_time_date: item?.arriving_time_date ? dayjs(item.arriving_time_date) : null,
+      product_description: item?.product_description,
+    });
+
+
+  }, [])
+
+  function handleSelectOrder(ele) {
     setOrders((prev) => {
-      let isHave = prev.includes(id);
+      let isHave = prev.some(item => item.id === ele.id);
 
       if (isHave) {
-        return prev.filter((ele) => ele !== id)
+        return prev.filter((item) => item.id !== ele.id)
       } else {
-        return [...prev, id]
+        return [...prev, ele]
       }
     })
   }
@@ -104,24 +127,27 @@ const CreateShipments = () => {
     if (allSelected) {
       setOrders([]);
     } else {
-      setOrders(data.map(item => item.id || []));
+      setOrders(data || []);
     }
   }
 
   const renderRow = (item, index) => (
-    <StyledTableRow key={index} onClick={() => handleSelectOrder(item.id)}>
+    <StyledTableRow key={index} onClick={() => handleSelectOrder(item)}>
       <TableCell size="small">
         <Checkbox
-          checked={selOrders.includes(item.id)}
+          checked={selOrders?.some(item => item.id === item.id)}
           {...label}
           onClick={(e) => {
             e.stopPropagation();
-            handleSelectOrder(item.id);
+            handleSelectOrder(item);
           }}
         />
       </TableCell>
       <TableCell size="small">
         <Typography variant="body1">{item.id}</Typography>
+      </TableCell>
+      <TableCell size="small">
+        <Typography>{item?.product?.brand}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography variant="body1">{item.customer?.name}</Typography>
@@ -154,9 +180,7 @@ const CreateShipments = () => {
       <TableCell size="small">
         <Typography>{item?.product?.price}</Typography>
       </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.product?.brand}</Typography>
-      </TableCell>
+
       <TableCell size="small">
         <IconButton
           onClick={(e) => {
@@ -178,7 +202,7 @@ const CreateShipments = () => {
       const { data: responsedata } = await ApiManager({
         path: "/shipments",
         method: "post",
-        params: { ...data, orders: selOrders },
+        params: { ...data, orders: selOrders.map(item => item.id) },
       })
 
       showToast('Shipment Created Successfully', 'success')
@@ -233,6 +257,7 @@ const CreateShipments = () => {
             label={'Brands'}
             size="small"
             items={BrandOptions}
+            initValue={item?.brand}
             minWidth="100%"
             sx={{ backgroundColor: 'white' }}
           />
@@ -254,15 +279,6 @@ const CreateShipments = () => {
             label="Shipment Cost"
             size="small"
             type="number"
-            sx={{ backgroundColor: 'white' }}
-          />
-        </Grid2>
-        <Grid2 item size={6}>
-          <InputField
-            control={control}
-            name={"product_name"}
-            label="Product Name"
-            size="small"
             sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
@@ -316,7 +332,7 @@ const CreateShipments = () => {
               <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
                 Cancel
               </UIButton>
-              <UIButton type="submit" isLoading={BtnLoading} disabled={!selOrders?.length}>Submit</UIButton>
+              <UIButton type="submit" isLoading={BtnLoading} disabled={!selOrders?.length}>Create</UIButton>
             </Stack>
           </Stack>
         </Grid2>
