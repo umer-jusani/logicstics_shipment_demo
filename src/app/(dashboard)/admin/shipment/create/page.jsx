@@ -23,6 +23,7 @@ import {
 import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useToast } from '@/shared/context/ToastContext'
 
 const transactionsThLabels = [
   'Select',
@@ -50,6 +51,7 @@ const CreateShipments = () => {
   })
   const [data, setData] = useState({ data: [], total: 0 })
   const [loading, setLoading] = useState(true);
+  const [BtnLoading, setBtnLoading] = useState(false);
   const router = useRouter();
   const selectedOrdersTotal = data && data?.data?.filter(order => selOrders.includes(order.id))?.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
   const allSelected = selOrders.length === data.length;
@@ -59,6 +61,7 @@ const CreateShipments = () => {
     reset,
     formState: { errors },
   } = useForm()
+  const { showToast } = useToast()
 
   async function getOrderData() {
     try {
@@ -170,6 +173,7 @@ const CreateShipments = () => {
   )
 
   async function handleCreateShipment(data) {
+    setBtnLoading(true)
     try {
       const { data: responsedata } = await ApiManager({
         path: "/shipments",
@@ -177,17 +181,16 @@ const CreateShipments = () => {
         params: { ...data, orders: selOrders },
       })
 
-      // showToast(
-      //   item ? 'Order Updated Successfully' : 'Order Created Successfully',
-      //   'success'
-      // )
-      // router.push('/admin/orders')
+      showToast('Shipment Created Successfully', 'success')
+      router.push('/admin/shipment')
     } catch (error) {
       console.log(errors, 'errors')
-      showToast(
-        item ? 'Failed to Update Order' : 'Failed to Create Order',
+      showToast('Failed to Create Shipment',
         'error'
       )
+    }
+    finally {
+      setBtnLoading(false)
     }
   }
 
@@ -313,7 +316,7 @@ const CreateShipments = () => {
               <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
                 Cancel
               </UIButton>
-              <UIButton type="submit" disabled={!selOrders?.length}>Submit</UIButton>
+              <UIButton type="submit" isLoading={BtnLoading} disabled={!selOrders?.length}>Submit</UIButton>
             </Stack>
           </Stack>
         </Grid2>

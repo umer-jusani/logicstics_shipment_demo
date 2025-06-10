@@ -1,4 +1,5 @@
 'use client';
+import { RemoveRedEyeIcon } from '@/assests';
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER } from '@/shared/constant/constant'
 import InputField from '@/shared/form-control/InputField'
@@ -8,6 +9,7 @@ import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
 import {
   Chip,
+  IconButton,
   Stack,
   TableCell,
   Typography
@@ -80,12 +82,9 @@ const TendersPage = () => {
         </Typography>
       </TableCell>
       <TableCell size="small">
-        <UIButton
-          variant="outlined"
-          callback={() => alert(`Navigate to Tender ${item.id}`)}
-        >
-          View
-        </UIButton>
+        <IconButton>
+          <RemoveRedEyeIcon color="primary" />
+        </IconButton>
       </TableCell>
     </StyledTableRow>
   )
@@ -106,14 +105,8 @@ const TendersPage = () => {
           My Shipments
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-          <InputField
-            label="Search here..."
-            size="small"
-            name="search"
-          />
           <UIButton
             callback={() => router.push('/admin/shipment/create')}
-            sx={{ px: 4 }}
           >
             Create Shipment
           </UIButton>

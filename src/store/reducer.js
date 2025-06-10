@@ -12,17 +12,6 @@ export const reducer = createSlice({
     loader: false,
     cartCount: 0,
     filter: {},
-    tenderSelectedYear: currentYear,
-    tenderSelectedYearLoading: true,
-    bidSelectedYear: currentYear,
-    bidSelectedYearLoading: true,
-    revenueSelectedYear: currentYear,
-    revenueSelectedYearLoading: true,
-    notifications: {
-      all: [],
-      read: [],
-      unread: [],
-    },
     notificationsLoading: true,
     ratingModal: {
       status: false, // true: open, false: close
