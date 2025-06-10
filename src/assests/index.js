@@ -64,7 +64,6 @@ import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 export {
   CloseIcon,
   EditIcon,
-  FileloadIcon,
   SearchIcon,
   NotificationsIcon,
   RemoveRedEyeIcon,
