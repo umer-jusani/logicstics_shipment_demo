@@ -1,16 +1,16 @@
-'use client'
-
-import { RemoveRedEyeIcon } from '@/assests'
-import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
-import { BrandOptions, FLOW_SPACER, status } from '@/shared/constant/constant'
-import UIDatePicker from '@/shared/form-control/DatePicker'
-import InputField from '@/shared/form-control/InputField'
-import SelectBox from '@/shared/form-control/select-box'
-import ApiManager from '@/shared/hoc/useApiManager'
-import BackButton from '@/shared/pure-components/back-button/BackButton'
-import UIButton from '@/shared/pure-components/button/button'
-import TableContainer from '@/shared/pure-components/table/TableContainer'
-import { StyledTableRow } from '@/shared/pure-components/table/ui'
+'use client';
+import { RemoveRedEyeIcon } from '@/assests';
+import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper';
+import { BrandOptions, FLOW_SPACER, status } from '@/shared/constant/constant';
+import { useToast } from '@/shared/context/ToastContext';
+import UIDatePicker from '@/shared/form-control/DatePicker';
+import InputField from '@/shared/form-control/InputField';
+import SelectBox from '@/shared/form-control/select-box';
+import ApiManager from '@/shared/hoc/useApiManager';
+import BackButton from '@/shared/pure-components/back-button/BackButton';
+import UIButton from '@/shared/pure-components/button/button';
+import TableContainer from '@/shared/pure-components/table/TableContainer';
+import { StyledTableRow } from '@/shared/pure-components/table/ui';
 import {
   Checkbox,
   Chip,
@@ -19,12 +19,11 @@ import {
   Stack,
   TableCell,
   Typography,
-} from '@mui/material'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Fragment, useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { useToast } from '@/shared/context/ToastContext'
-import dayjs from 'dayjs'
+} from '@mui/material';
+import dayjs from 'dayjs';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Fragment, useEffect, useReducer } from 'react';
+import { useForm } from 'react-hook-form';
 
 const transactionsThLabels = [
   'Select',
@@ -39,36 +38,57 @@ const transactionsThLabels = [
   'Product Name',
   'Product Price',
   'Action',
-]
+];
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
 
+const initialState = {
+  selOrders: [],
+  page: 1,
+  data: { data: [], total: 0 },
+  loading: true,
+  btnLoading: false,
+};
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'SET_ORDERS':
+      return { ...state, selOrders: action.payload };
+    case 'SET_DATA':
+      return { ...state, data: action.payload };
+    case 'SET_PAGE':
+      return { ...state, page: action.payload };
+    case 'SET_LOADING':
+      return { ...state, loading: action.payload };
+    case 'SET_BTN_LOADING':
+      return { ...state, btnLoading: action.payload };
+    default:
+      return state;
+  }
+}
+
 const CreateShipments = () => {
+  const { showToast } = useToast();
+  const router = useRouter();
+  // states
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const { selOrders, page, data, loading, btnLoading } = state;
+  // edit
+  const searchParams = useSearchParams();
+  const item = searchParams?.get('id');
+  // form
   const {
     control,
     handleSubmit,
     reset,
     watch,
-    formState: { errors },
-  } = useForm()
-  const { showToast } = useToast();
-  const router = useRouter();
-  // states
-  const [selOrders, setOrders] = useState([]);
-  const [page, setPage] = useState(1)
-  const [data, setData] = useState({ data: [], total: 0 })
-  const [loading, setLoading] = useState(true);
-  const [BtnLoading, setBtnLoading] = useState(false);
-  // route props
-  const searchParams = useSearchParams()
-  const item = searchParams && JSON.parse(searchParams?.get('item'))
-  let selectedOrdersTotal = selOrders?.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
-  const allSelected = selOrders.length === data.length;
-
-  console.log(item, "selOrders")
+  } = useForm();
+  // total
+  const allSelected = selOrders.length === data.data.length;
+  const selectedOrdersTotal = selOrders.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
 
   async function getOrderData() {
-    setLoading(true)
+    dispatch({ type: 'SET_LOADING', payload: true });
     try {
       const { data: responsedata } = await ApiManager({
         path: `orders`,
@@ -77,65 +97,80 @@ const CreateShipments = () => {
           limit: 10,
           page: page,
           status: "Pending",
-          brand: watch("brand") || null
+          brand: watch("brand") || null,
         },
-      })
-      console.log(responsedata, 'responsedata')
+      });
+      dispatch({ type: 'SET_DATA', payload: responsedata || [] });
 
-      setData(responsedata || [])
     } catch (error) {
-      console.log(error, 'errors')
+      console.log(error);
     } finally {
-      setOrders(item?.orders || []);
-      selectedOrdersTotal = item?.orders?.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
-      setLoading(false)
+      dispatch({ type: 'SET_LOADING', payload: false });
     }
   }
 
   useEffect(() => {
-    getOrderData()
-  }, [page, watch("brand")])
+    if (!item) return;
+
+    const getSingleShipment = async () => {
+      try {
+        const { data: responsedata } = await ApiManager({
+          path: `shipments/${item}`,
+          method: 'get',
+        });
+
+        if (responsedata) {
+          reset({
+            brand: responsedata?.brand,
+            product_quantity: responsedata?.product_quantity,
+            price: responsedata?.price,
+            product_name: responsedata?.product_name,
+            arriving_time_date: responsedata?.arriving_time_date
+              ? dayjs(responsedata.arriving_time_date)
+              : null,
+            product_description: responsedata?.product_description,
+          });
+          dispatch({ type: 'SET_ORDERS', payload: responsedata?.orders });
+
+          console.log(responsedata?.orders)
+          dispatch({ type: 'SET_DATA', payload: { ...data, data: data.data.concat(responsedata?.orders) } })
+        }
+
+      } catch (error) {
+        console.error('Error fetching shipment:', error);
+      }
+    };
+    getSingleShipment();
+
+  }, []);
 
   useEffect(() => {
-    if (!item) return
+    getOrderData();
 
-    reset({
-      brand: item?.brand,
-      product_quantity: item?.product_quantity,
-      price: item?.price,
-      product_name: item?.product_name,
-      arriving_time_date: item?.arriving_time_date ? dayjs(item.arriving_time_date) : null,
-      product_description: item?.product_description,
-    });
+    return () => {
+      dispatch({ type: 'SET_ORDERS', payload: item?.orders || [] });
+    }
+  }, [page, watch("brand") ? watch("brand") : null]);
 
 
-  }, [])
-
-  function handleSelectOrder(ele) {
-    setOrders((prev) => {
-      let isHave = prev.some(item => item.id === ele.id);
-
-      if (isHave) {
-        return prev.filter((item) => item.id !== ele.id)
-      } else {
-        return [...prev, ele]
-      }
-    })
+  function handleSelectOrder(order) {
+    const isSelected = selOrders.some(item => item.id === order.id);
+    const updatedOrders = isSelected
+      ? selOrders.filter(item => item.id !== order.id)
+      : [...selOrders, order];
+    dispatch({ type: 'SET_ORDERS', payload: updatedOrders });
   }
 
   function handleSelectAll() {
-    if (allSelected) {
-      setOrders([]);
-    } else {
-      setOrders(data || []);
-    }
+    const updated = allSelected ? [] : data.data || [];
+    dispatch({ type: 'SET_ORDERS', payload: updated });
   }
 
   const renderRow = (item, index) => (
     <StyledTableRow key={index} onClick={() => handleSelectOrder(item)}>
       <TableCell size="small">
         <Checkbox
-          checked={selOrders?.some(item => item.id === item.id)}
+          checked={selOrders.some(order => order.id === item.id)}
           {...label}
           onClick={(e) => {
             e.stopPropagation();
@@ -143,80 +178,55 @@ const CreateShipments = () => {
           }}
         />
       </TableCell>
-      <TableCell size="small">
-        <Typography variant="body1">{item.id}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.product?.brand}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Typography variant="body1">{item.customer?.name}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Typography>{'$' + item?.customer?.address}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.customer?.city}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.customer?.phone_number}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.customer?.email}</Typography>
-      </TableCell>
-      <TableCell size="small">
+      <TableCell><Typography>{item.id}</Typography></TableCell>
+      <TableCell><Typography>{item?.product?.brand}</Typography></TableCell>
+      <TableCell><Typography>{item.customer?.name}</Typography></TableCell>
+      <TableCell><Typography>{'$' + item?.customer?.address}</Typography></TableCell>
+      <TableCell><Typography>{item?.customer?.city}</Typography></TableCell>
+      <TableCell><Typography>{item?.customer?.phone_number}</Typography></TableCell>
+      <TableCell><Typography>{item?.customer?.email}</Typography></TableCell>
+      <TableCell>
         <Chip
           label={status[item?.status]?.label}
-          sx={{
-            fontWeight: "medium",
-            textTransform: 'capitalize',
-            bgcolor: status[item?.status]?.color,
-          }}
+          sx={{ fontWeight: 'medium', textTransform: 'capitalize', bgcolor: status[item?.status]?.color }}
         />
       </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.product?.name}</Typography>
-      </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.product?.price}</Typography>
-      </TableCell>
-
-      <TableCell size="small">
+      <TableCell><Typography>{item?.product?.name}</Typography></TableCell>
+      <TableCell><Typography>{item?.product?.price}</Typography></TableCell>
+      <TableCell>
         <IconButton
           onClick={(e) => {
             e.stopPropagation();
-            router.push(
-              `/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`
-            )
+            router.push(`/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`);
           }}
         >
           <RemoveRedEyeIcon color="primary" />
         </IconButton>
       </TableCell>
     </StyledTableRow>
-  )
+  );
 
   async function handleCreateShipment(data) {
-    setBtnLoading(true)
+    dispatch({ type: 'SET_BTN_LOADING', payload: true });
     try {
-      const { data: responsedata } = await ApiManager({
+      await ApiManager({
         path: "/shipments",
         method: "post",
         params: { ...data, orders: selOrders.map(item => item.id) },
-      })
-
-      showToast('Shipment Created Successfully', 'success')
-      router.push('/admin/shipment')
+      });
+      showToast('Shipment Created Successfully', 'success');
+      router.push('/admin/shipment');
     } catch (error) {
-      console.log(errors, 'errors')
-      showToast('Failed to Create Shipment',
-        'error'
-      )
-    }
-    finally {
-      setBtnLoading(false)
+      console.log(error);
+      showToast('Failed to Create Shipment', 'error');
+    } finally {
+      dispatch({ type: 'SET_BTN_LOADING', payload: false });
     }
   }
+
+
+
+
 
   return (
     <Stack spacing={FLOW_SPACER}>
@@ -332,7 +342,7 @@ const CreateShipments = () => {
               <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
                 Cancel
               </UIButton>
-              <UIButton type="submit" isLoading={BtnLoading} disabled={!selOrders?.length}>Create</UIButton>
+              <UIButton type="submit" isLoading={btnLoading} disabled={!selOrders?.length}>Create</UIButton>
             </Stack>
           </Stack>
         </Grid2>
@@ -397,7 +407,7 @@ const CreateShipments = () => {
             spanTd={transactionsThLabels.length}
             page={data?.current_page}
             totalPages={data?.last_page}
-            callBack={setPage}
+            callBack={(e) => dispatch({ type: 'SET_PAGE', payload: e })}
             isLoading={loading}
             isContent={data?.data?.length}
           >

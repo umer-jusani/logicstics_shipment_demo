@@ -42,8 +42,17 @@ let sideBarRoutes = {
         outline: <PeopleOutlineIcon />,
       },
     },
+    {
+      id: 2,
+      title: 'Dashboard',
+      href: '/admin/dashboard',
+      icon: {
+        filled: <PaidIcon />,
+        outline: <PeopleOutlineIcon />,
+      },
+    },
   ],
- 
+
 }
 
 export { sideBarRoutes }

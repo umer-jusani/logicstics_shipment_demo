@@ -1,5 +1,5 @@
 'use client';
-import { EditIcon, RemoveRedEyeIcon } from '@/assests';
+import { DeleteIcon, EditIcon, RemoveRedEyeIcon } from '@/assests';
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper';
 import { FLOW_SPACER } from '@/shared/constant/constant';
 import ApiManager from '@/shared/hoc/useApiManager';
@@ -15,6 +15,8 @@ import {
 import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { Fragment, useEffect, useState } from 'react';
+import { useToast } from '@/shared/context/ToastContext'
+import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/ConfirmationModel';
 
 const transactionsThLabels = [
   'Brand',
@@ -27,11 +29,17 @@ const transactionsThLabels = [
 
 const TendersPage = () => {
   const router = useRouter();
-  const [data, setData] = useState({})
+  const [data, setData] = useState({});
+  const { showToast } = useToast()
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
+  const [deleteData, setDelete] = useState({
+    modal: false,
+    itemId: null,
+  })
 
   async function getShipmentsData() {
+    setLoading(true)
     try {
       const { data: responsedata } = await ApiManager({
         path: `shipments`,
@@ -53,6 +61,41 @@ const TendersPage = () => {
   useEffect(() => {
     getShipmentsData()
   }, [page])
+
+  const toggleConfirmationModal = (ele) => {
+    setDelete((prev) => ({
+      ...prev,
+      modal: !prev.modal,
+      itemId: ele?.id ?? null,
+    }))
+  }
+
+
+  async function handleDeleteShipment() {
+    if (!deleteData?.itemId) return
+    setLoading(true)
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: `shipments/${deleteData.itemId}`,
+        method: 'delete',
+      });
+
+      let filteredData = data.data?.filter(
+        (ele) => ele?.id !== deleteData?.itemId
+      )
+      setData((prev) => ({
+        ...prev,
+        data: filteredData,
+      }))
+      showToast('Order Deleted Successfully', 'success')
+
+    } catch (error) {
+      console.log(error)
+    } finally {
+      toggleConfirmationModal()
+      setLoading(false)
+    }
+  }
 
 
   const renderRow = (item, index) => (
@@ -84,9 +127,12 @@ const TendersPage = () => {
           <RemoveRedEyeIcon color="primary" />
         </IconButton>
         <IconButton onClick={() => {
-          router.push(`/admin/shipment/create?item=${JSON.stringify(item)}`)
+          router.push(`/admin/shipment/create?id=${item?.id}`)
         }} >
           <EditIcon color="primary" />
+        </IconButton>
+        <IconButton onClick={() => toggleConfirmationModal(item)} >
+          <DeleteIcon color="primary" />
         </IconButton>
       </TableCell>
     </StyledTableRow>
@@ -157,7 +203,7 @@ const TendersPage = () => {
             totalPages={data?.last_page}
             callBack={setPage}
             isLoading={loading}
-            isContent={12}
+            isContent={data?.data?.length}
           >
             {data?.data?.map((item, i) => {
               return <Fragment key={i + 1}>{renderRow(item, i)}</Fragment>
@@ -165,6 +211,15 @@ const TendersPage = () => {
           </TableContainer>
         </Stack>
       </SectionWrapper>
+
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isLoading={loading}
+        close={toggleConfirmationModal}
+        open={deleteData.modal}
+        callBack={handleDeleteShipment}
+      />
     </Stack>
   )
 }
