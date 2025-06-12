@@ -1,16 +1,16 @@
-'use client';
-import { RemoveRedEyeIcon } from '@/assests';
-import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper';
-import { BrandOptions, FLOW_SPACER, status } from '@/shared/constant/constant';
-import { useToast } from '@/shared/context/ToastContext';
-import UIDatePicker from '@/shared/form-control/DatePicker';
-import InputField from '@/shared/form-control/InputField';
-import SelectBox from '@/shared/form-control/select-box';
-import ApiManager from '@/shared/hoc/useApiManager';
-import BackButton from '@/shared/pure-components/back-button/BackButton';
-import UIButton from '@/shared/pure-components/button/button';
-import TableContainer from '@/shared/pure-components/table/TableContainer';
-import { StyledTableRow } from '@/shared/pure-components/table/ui';
+'use client'
+import { RemoveRedEyeIcon } from '@/assests'
+import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
+import { BrandOptions, FLOW_SPACER, status } from '@/shared/constant/constant'
+import { useToast } from '@/shared/context/ToastContext'
+import UIDatePicker from '@/shared/form-control/DatePicker'
+import InputField from '@/shared/form-control/InputField'
+import SelectBox from '@/shared/form-control/select-box'
+import ApiManager from '@/shared/hoc/useApiManager'
+import BackButton from '@/shared/pure-components/back-button/BackButton'
+import UIButton from '@/shared/pure-components/button/button'
+import TableContainer from '@/shared/pure-components/table/TableContainer'
+import { StyledTableRow } from '@/shared/pure-components/table/ui'
 import {
   Checkbox,
   Chip,
@@ -19,15 +19,15 @@ import {
   Stack,
   TableCell,
   Typography,
-} from '@mui/material';
-import dayjs from 'dayjs';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Fragment, useEffect, useReducer } from 'react';
-import { useForm } from 'react-hook-form';
+} from '@mui/material'
+import dayjs from 'dayjs'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Fragment, useEffect, useReducer } from 'react'
+import { useForm } from 'react-hook-form'
 
 const transactionsThLabels = [
   'Select',
-  "Order Id",
+  'Order Id',
   'Brand',
   'Customer Name',
   'Customer Address',
@@ -38,9 +38,9 @@ const transactionsThLabels = [
   'Product Name',
   'Product Price',
   'Action',
-];
+]
 
-const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
+const label = { inputProps: { 'aria-label': 'Checkbox demo' } }
 
 const initialState = {
   selOrders: [],
@@ -48,47 +48,46 @@ const initialState = {
   data: { data: [], total: 0 },
   loading: true,
   btnLoading: false,
-};
+}
 
 function reducer(state, action) {
   switch (action.type) {
     case 'SET_ORDERS':
-      return { ...state, selOrders: action.payload };
+      return { ...state, selOrders: action.payload }
     case 'SET_DATA':
-      return { ...state, data: action.payload };
+      return { ...state, data: action.payload }
     case 'SET_PAGE':
-      return { ...state, page: action.payload };
+      return { ...state, page: action.payload }
     case 'SET_LOADING':
-      return { ...state, loading: action.payload };
+      return { ...state, loading: action.payload }
     case 'SET_BTN_LOADING':
-      return { ...state, btnLoading: action.payload };
+      return { ...state, btnLoading: action.payload }
     default:
-      return state;
+      return state
   }
 }
 
 const CreateShipments = () => {
-  const { showToast } = useToast();
-  const router = useRouter();
+  const { showToast } = useToast()
+  const router = useRouter()
   // states
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const { selOrders, page, data, loading, btnLoading } = state;
+  const [state, dispatch] = useReducer(reducer, initialState)
+  const { selOrders, page, data, loading, btnLoading } = state
   // edit
-  const searchParams = useSearchParams();
-  const item = searchParams?.get('id');
+  const searchParams = useSearchParams()
+  const itemParam = searchParams?.get('item')
+  const editItem = itemParam ? JSON.parse(decodeURIComponent(itemParam)) : null
   // form
-  const {
-    control,
-    handleSubmit,
-    reset,
-    watch,
-  } = useForm();
+  const { control, handleSubmit, reset, watch } = useForm()
   // total
-  const allSelected = selOrders.length === data.data.length;
-  const selectedOrdersTotal = selOrders.reduce((acc, order) => acc + parseFloat(order.product?.price || 0), 0);
+  const allSelected = selOrders.length === data.data.length
+  const selectedOrdersTotal = selOrders.reduce(
+    (acc, order) => acc + parseFloat(order.product?.price || 0),
+    0
+  )
 
   async function getOrderData() {
-    dispatch({ type: 'SET_LOADING', payload: true });
+    dispatch({ type: 'SET_LOADING', payload: true })
     try {
       const { data: responsedata } = await ApiManager({
         path: `orders`,
@@ -96,137 +95,135 @@ const CreateShipments = () => {
         params: {
           limit: 10,
           page: page,
-          status: "Pending",
-          brand: watch("brand") || null,
+          status: 'Pending',
+          brand: watch('brand') || null,
         },
-      });
-      dispatch({ type: 'SET_DATA', payload: responsedata || [] });
-
+      })
+      dispatch({ type: 'SET_DATA', payload: responsedata || [] })
     } catch (error) {
-      console.log(error);
+      console.log(error)
     } finally {
-      dispatch({ type: 'SET_LOADING', payload: false });
+      dispatch({ type: 'SET_LOADING', payload: false })
     }
   }
 
   useEffect(() => {
-    if (!item) return;
+    if (!editItem) return
 
-    const getSingleShipment = async () => {
-      try {
-        const { data: responsedata } = await ApiManager({
-          path: `shipments/${item}`,
-          method: 'get',
-        });
-
-        if (responsedata) {
-          reset({
-            brand: responsedata?.brand,
-            product_quantity: responsedata?.product_quantity,
-            price: responsedata?.price,
-            product_name: responsedata?.product_name,
-            arriving_time_date: responsedata?.arriving_time_date
-              ? dayjs(responsedata.arriving_time_date)
-              : null,
-            product_description: responsedata?.product_description,
-          });
-          dispatch({ type: 'SET_ORDERS', payload: responsedata?.orders });
-
-          console.log(responsedata?.orders)
-          dispatch({ type: 'SET_DATA', payload: { ...data, data: data.data.concat(responsedata?.orders) } })
-        }
-
-      } catch (error) {
-        console.error('Error fetching shipment:', error);
-      }
-    };
-    getSingleShipment();
-
-  }, []);
+    reset({
+      brand: editItem?.brand,
+      product_quantity: editItem?.product_quantity,
+      price: editItem?.price,
+      product_name: editItem?.product_name,
+      arriving_time_date: editItem?.arriving_time_date
+        ? dayjs(editItem.arriving_time_date)
+        : null,
+      product_description: editItem?.product_description,
+    })
+  }, [])
 
   useEffect(() => {
-    getOrderData();
+    getOrderData()
 
-    return () => {
-      dispatch({ type: 'SET_ORDERS', payload: item?.orders || [] });
-    }
-  }, [page, watch("brand") ? watch("brand") : null]);
-
+    // return () => {
+    //   dispatch({ type: 'SET_ORDERS', payload: item?.orders || [] });
+    // }
+  }, [page, watch('brand') ? watch('brand') : null])
 
   function handleSelectOrder(order) {
-    const isSelected = selOrders.some(item => item.id === order.id);
+    const isSelected = selOrders.some((item) => item.id === order.id)
     const updatedOrders = isSelected
-      ? selOrders.filter(item => item.id !== order.id)
-      : [...selOrders, order];
-    dispatch({ type: 'SET_ORDERS', payload: updatedOrders });
+      ? selOrders.filter((item) => item.id !== order.id)
+      : [...selOrders, order]
+    dispatch({ type: 'SET_ORDERS', payload: updatedOrders })
   }
 
   function handleSelectAll() {
-    const updated = allSelected ? [] : data.data || [];
-    dispatch({ type: 'SET_ORDERS', payload: updated });
+    const updated = allSelected ? [] : data.data || []
+    dispatch({ type: 'SET_ORDERS', payload: updated })
   }
 
   const renderRow = (item, index) => (
     <StyledTableRow key={index} onClick={() => handleSelectOrder(item)}>
       <TableCell size="small">
         <Checkbox
-          checked={selOrders.some(order => order.id === item.id)}
+          checked={selOrders.some((order) => order.id === item.id)}
           {...label}
           onClick={(e) => {
-            e.stopPropagation();
-            handleSelectOrder(item);
+            e.stopPropagation()
+            handleSelectOrder(item)
           }}
         />
       </TableCell>
-      <TableCell><Typography>{item.id}</Typography></TableCell>
-      <TableCell><Typography>{item?.product?.brand}</Typography></TableCell>
-      <TableCell><Typography>{item.customer?.name}</Typography></TableCell>
-      <TableCell><Typography>{'$' + item?.customer?.address}</Typography></TableCell>
-      <TableCell><Typography>{item?.customer?.city}</Typography></TableCell>
-      <TableCell><Typography>{item?.customer?.phone_number}</Typography></TableCell>
-      <TableCell><Typography>{item?.customer?.email}</Typography></TableCell>
+      <TableCell>
+        <Typography>{item.id}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.product?.brand}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item.customer?.name}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{'$' + item?.customer?.address}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.customer?.city}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.customer?.phone_number}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.customer?.email}</Typography>
+      </TableCell>
       <TableCell>
         <Chip
           label={status[item?.status]?.label}
-          sx={{ fontWeight: 'medium', textTransform: 'capitalize', bgcolor: status[item?.status]?.color }}
+          sx={{
+            fontWeight: 'medium',
+            textTransform: 'capitalize',
+            bgcolor: status[item?.status]?.color,
+          }}
         />
       </TableCell>
-      <TableCell><Typography>{item?.product?.name}</Typography></TableCell>
-      <TableCell><Typography>{item?.product?.price}</Typography></TableCell>
+      <TableCell>
+        <Typography>{item?.product?.name}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.product?.price}</Typography>
+      </TableCell>
       <TableCell>
         <IconButton
           onClick={(e) => {
-            e.stopPropagation();
-            router.push(`/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`);
+            e.stopPropagation()
+            router.push(
+              `/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`
+            )
           }}
         >
           <RemoveRedEyeIcon color="primary" />
         </IconButton>
       </TableCell>
     </StyledTableRow>
-  );
+  )
 
   async function handleCreateShipment(data) {
-    dispatch({ type: 'SET_BTN_LOADING', payload: true });
+    dispatch({ type: 'SET_BTN_LOADING', payload: true })
     try {
       await ApiManager({
-        path: "/shipments",
-        method: "post",
-        params: { ...data, orders: selOrders.map(item => item.id) },
-      });
-      showToast('Shipment Created Successfully', 'success');
-      router.push('/admin/shipment');
+        path: '/shipments',
+        method: 'post',
+        params: { ...data, orders: selOrders.map((item) => item.id) },
+      })
+      showToast('Shipment Created Successfully', 'success')
+      router.push('/admin/shipment')
     } catch (error) {
-      console.log(error);
-      showToast('Failed to Create Shipment', 'error');
+      console.log(error)
+      showToast('Failed to Create Shipment', 'error')
     } finally {
-      dispatch({ type: 'SET_BTN_LOADING', payload: false });
+      dispatch({ type: 'SET_BTN_LOADING', payload: false })
     }
   }
-
-
-
-
 
   return (
     <Stack spacing={FLOW_SPACER}>
@@ -247,27 +244,31 @@ const CreateShipments = () => {
         </Typography>
         <Chip
           label={`Select Order (${selOrders?.length})`}
-          size='medium'
+          size="medium"
           color="primary"
-          variant=''
+          variant=""
           sx={{
-            color: "white",
+            color: 'white',
             textTransform: 'capitalize',
           }}
         />
       </Stack>
 
       {/* Forms */}
-      <Grid2 container spacing={2} component={'form'}
-        onSubmit={handleSubmit(handleCreateShipment)}>
+      <Grid2
+        container
+        spacing={2}
+        component={'form'}
+        onSubmit={handleSubmit(handleCreateShipment)}
+      >
         <Grid2 item size={6}>
           <SelectBox
             control={control}
-            name={"brand"}
+            name={'brand'}
             label={'Brands'}
             size="small"
             items={BrandOptions}
-            initValue={item?.brand}
+            initValue={editItem?.brand}
             minWidth="100%"
             sx={{ backgroundColor: 'white' }}
           />
@@ -275,7 +276,7 @@ const CreateShipments = () => {
         <Grid2 item size={6}>
           <InputField
             control={control}
-            name={"product_quantity"}
+            name={'product_quantity'}
             label="Product Quantity"
             size="small"
             type="number"
@@ -285,7 +286,7 @@ const CreateShipments = () => {
         <Grid2 item size={6}>
           <InputField
             control={control}
-            name={"price"}
+            name={'price'}
             label="Shipment Cost"
             size="small"
             type="number"
@@ -293,12 +294,16 @@ const CreateShipments = () => {
           />
         </Grid2>
         <Grid2 item size={6}>
-          <UIDatePicker label={'Arriving Time'} control={control} name='arriving_time_date' />
+          <UIDatePicker
+            label={'Arriving Time'}
+            control={control}
+            name="arriving_time_date"
+          />
         </Grid2>
         <Grid2 item size={6}>
           <InputField
             control={control}
-            name={"product_description"}
+            name={'product_description'}
             label="Description"
             size="small"
             min={6}
@@ -321,17 +326,13 @@ const CreateShipments = () => {
                   py: 1.5,
                   borderRadius: 1,
                   border: '1px solid',
-                  borderColor: 'divider'
+                  borderColor: 'divider',
                 }}
               >
                 <Typography variant="subtitle1" color="text.secondary">
                   Subtotal:
                 </Typography>
-                <Typography
-                  variant="h6"
-                  color="primary.main"
-                  fontWeight="bold"
-                >
+                <Typography variant="h6" color="primary.main" fontWeight="bold">
                   {selectedOrdersTotal.toFixed(2)}
                 </Typography>
               </Stack>
@@ -342,7 +343,13 @@ const CreateShipments = () => {
               <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
                 Cancel
               </UIButton>
-              <UIButton type="submit" isLoading={btnLoading} disabled={!selOrders?.length}>Create</UIButton>
+              <UIButton
+                type="submit"
+                isLoading={btnLoading}
+                disabled={!selOrders?.length}
+              >
+                Create
+              </UIButton>
             </Stack>
           </Stack>
         </Grid2>

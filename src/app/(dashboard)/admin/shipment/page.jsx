@@ -1,22 +1,17 @@
-'use client';
-import { DeleteIcon, EditIcon, RemoveRedEyeIcon } from '@/assests';
-import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper';
-import { FLOW_SPACER } from '@/shared/constant/constant';
-import ApiManager from '@/shared/hoc/useApiManager';
-import UIButton from '@/shared/pure-components/button/button';
-import TableContainer from '@/shared/pure-components/table/TableContainer';
-import { StyledTableRow } from '@/shared/pure-components/table/ui';
-import {
-  IconButton,
-  Stack,
-  TableCell,
-  Typography
-} from '@mui/material';
-import dayjs from 'dayjs';
-import { useRouter } from 'next/navigation';
-import { Fragment, useEffect, useState } from 'react';
+'use client'
+import { DeleteIcon, EditIcon, RemoveRedEyeIcon } from '@/assests'
+import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
+import { FLOW_SPACER } from '@/shared/constant/constant'
+import ApiManager from '@/shared/hoc/useApiManager'
+import UIButton from '@/shared/pure-components/button/button'
+import TableContainer from '@/shared/pure-components/table/TableContainer'
+import { StyledTableRow } from '@/shared/pure-components/table/ui'
+import { IconButton, Stack, TableCell, Typography } from '@mui/material'
+import dayjs from 'dayjs'
+import { useRouter } from 'next/navigation'
+import { Fragment, useEffect, useState } from 'react'
 import { useToast } from '@/shared/context/ToastContext'
-import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/ConfirmationModel';
+import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/ConfirmationModel'
 
 const transactionsThLabels = [
   'Brand',
@@ -28,8 +23,8 @@ const transactionsThLabels = [
 ]
 
 const TendersPage = () => {
-  const router = useRouter();
-  const [data, setData] = useState({});
+  const router = useRouter()
+  const [data, setData] = useState({})
   const { showToast } = useToast()
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -47,7 +42,7 @@ const TendersPage = () => {
         params: {
           limit: 10,
           page: page,
-        }
+        },
       })
 
       setData(responsedata || {})
@@ -70,7 +65,6 @@ const TendersPage = () => {
     }))
   }
 
-
   async function handleDeleteShipment() {
     if (!deleteData?.itemId) return
     setLoading(true)
@@ -78,7 +72,7 @@ const TendersPage = () => {
       const { data: responsedata } = await ApiManager({
         path: `shipments/${deleteData.itemId}`,
         method: 'delete',
-      });
+      })
 
       let filteredData = data.data?.filter(
         (ele) => ele?.id !== deleteData?.itemId
@@ -88,7 +82,6 @@ const TendersPage = () => {
         data: filteredData,
       }))
       showToast('Order Deleted Successfully', 'success')
-
     } catch (error) {
       console.log(error)
     } finally {
@@ -96,7 +89,6 @@ const TendersPage = () => {
       setLoading(false)
     }
   }
-
 
   const renderRow = (item, index) => (
     <StyledTableRow key={index}>
@@ -118,20 +110,24 @@ const TendersPage = () => {
         </Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>
-          {dayjs(item?.created_at).format('YYYY-MM-DD')}
-        </Typography>
+        <Typography>{dayjs(item?.created_at).format('YYYY-MM-DD')}</Typography>
       </TableCell>
       <TableCell size="small">
         <IconButton>
           <RemoveRedEyeIcon color="primary" />
         </IconButton>
-        <IconButton onClick={() => {
-          router.push(`/admin/shipment/create?id=${item?.id}`)
-        }} >
+        <IconButton
+          onClick={() => {
+            router.push(
+              `/admin/shipment/create?item=${encodeURIComponent(
+                JSON.stringify(item)
+              )}`
+            )
+          }}
+        >
           <EditIcon color="primary" />
         </IconButton>
-        <IconButton onClick={() => toggleConfirmationModal(item)} >
+        <IconButton onClick={() => toggleConfirmationModal(item)}>
           <DeleteIcon color="primary" />
         </IconButton>
       </TableCell>
@@ -154,9 +150,7 @@ const TendersPage = () => {
           My Shipments
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-          <UIButton
-            callback={() => router.push('/admin/shipment/create')}
-          >
+          <UIButton callback={() => router.push('/admin/shipment/create')}>
             Create Shipment
           </UIButton>
         </Stack>
@@ -211,7 +205,6 @@ const TendersPage = () => {
           </TableContainer>
         </Stack>
       </SectionWrapper>
-
 
       {/* Confirmation Modal */}
       <ConfirmationModal
