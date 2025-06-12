@@ -37,6 +37,8 @@ const CreateOrders = () => {
   useEffect(() => {
     if (!item) return
 
+    console.log(item)
+
     reset({
       customer_name: item?.customer?.name,
       customer_address: item?.customer?.address,
@@ -45,6 +47,7 @@ const CreateOrders = () => {
       customer_phone_number: item?.customer?.phone_number,
       customer_email: item?.customer?.email,
       product_name: item?.product?.name,
+      brand: item?.product?.brand, 
       product_price: item?.product?.price,
       product_quantity: item?.product_quantity,
       status: item?.status,
@@ -197,7 +200,7 @@ const CreateOrders = () => {
             initValue={item?.product?.category}
             name={'brand'}
             control={control}
-            label={'Brands'}
+            label={'Brand'}
             size="small"
             items={BrandOptions}
             minWidth="100%"
