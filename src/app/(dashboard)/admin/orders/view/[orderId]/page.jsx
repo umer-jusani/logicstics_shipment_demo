@@ -13,33 +13,6 @@ import {
 } from '@mui/material'
 import { useParams, useSearchParams } from 'next/navigation'
 
-const mockOrder = {
-  id: 22,
-  customer_id: 30,
-  product_id: 26,
-  product_quantity: 394,
-  delivery_time: '2025-05-29 19:00:00',
-  shipment_id: null,
-  status: 'Pending',
-  created_at: '2025-05-25T15:37:38.000000Z',
-  updated_at: '2025-05-25T15:37:38.000000Z',
-  deleted_at: null,
-  customer: {
-    name: 'gusen@mailinator.com',
-    address: 'haqisiz@mailinator.com',
-    city: 'lejys@mailinator.com',
-    phone_number: '180',
-    email: 'romyhido@mailinator.com',
-    payment_method: 'husenowuq@mailinator.com',
-  },
-  product: {
-    name: 'gize@mailinator.com',
-    description: 'Qui sed mollitia mag',
-    price: '352.00',
-    category: 'cash_on_delivery',
-  },
-}
-
 const OrderDetailsAccordion = () => {
 //   let order = mockOrder
   const params = useParams()

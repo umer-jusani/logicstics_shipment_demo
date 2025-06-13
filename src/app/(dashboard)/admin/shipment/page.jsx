@@ -14,6 +14,7 @@ import { useToast } from '@/shared/context/ToastContext'
 import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/ConfirmationModel'
 
 const transactionsThLabels = [
+  "Shipment Id",
   'Brand',
   'Shipment Price',
   'Product Quantity',
@@ -92,6 +93,9 @@ const TendersPage = () => {
 
   const renderRow = (item, index) => (
     <StyledTableRow key={index}>
+      <TableCell size="small">
+        <Typography>{item?.id}</Typography>
+      </TableCell>
       <TableCell
         size="small"
         sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
@@ -113,7 +117,9 @@ const TendersPage = () => {
         <Typography>{dayjs(item?.created_at).format('YYYY-MM-DD')}</Typography>
       </TableCell>
       <TableCell size="small">
-        <IconButton>
+        <IconButton onClick={() => {
+          router.push(`/admin/shipment/${item?.id}`)
+        }}>
           <RemoveRedEyeIcon color="primary" />
         </IconButton>
         <IconButton

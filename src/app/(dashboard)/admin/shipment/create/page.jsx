@@ -99,7 +99,7 @@ const CreateShipments = () => {
           brand: watch('brand') || null,
         },
       })
-      dispatch({ type: 'SET_DATA', payload: responsedata || [] })
+      dispatch({ type: 'SET_DATA', payload: editItem ? { ...responsedata, data: [...responsedata?.data, ...editItem?.orders] } : responsedata })
     } catch (error) {
       console.log(error)
     } finally {
@@ -120,6 +120,10 @@ const CreateShipments = () => {
         : null,
       product_description: editItem?.product_description,
     })
+
+    console.log(editItem, "editItem?.ordersy")
+
+    dispatch({ type: 'SET_ORDERS', payload: editItem?.orders || [] });
   }, [])
 
   useEffect(() => {
