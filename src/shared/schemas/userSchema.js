@@ -1,5 +1,3 @@
-import parsePhoneNumberFromString from 'libphonenumber-js'
-import { useParams } from 'next/navigation'
 import * as yup from 'yup'
 
 export const userSchema = yup.object().shape({
@@ -31,36 +29,6 @@ export const userSchema = yup.object().shape({
     .oneOf([yup.ref('password'), null], 'Passwords must match')
     .required('Confirm password is required'),
   // only numbers
-  phone_no: yup
-    .string()
-    .nullable()
-    .test(
-      'is-valid-phone',
-      'Invalid phone number format for selected country',
-      function (value) {
-        const { country } = this.parent
-        if (!value || !country?.code) return true // Skip validation if phone number or country is missing
-        try {
-          const phoneNumber = parsePhoneNumberFromString(value)
-          if (!phoneNumber) return false
-
-          // Check if the detected country matches the selected country
-          if (phoneNumber.country !== country.code) {
-            console.error(
-              `Phone number country mismatch: Expected ${country.code}, but got ${phoneNumber.country}`
-            )
-            return false
-          }
-
-          return phoneNumber.isValid()
-        } catch (error) {
-          console.error('Phone number parsing error:', error)
-          return false
-        }
-      }
-    ),
-  country: yup.object().optional().nullable(),
-  company_type: yup.object().optional().nullable(),
 })
 
 export const userSchemaForUpdate = yup.object().shape({
@@ -78,34 +46,6 @@ export const userSchemaForUpdate = yup.object().shape({
     .string()
     .email('Please enter a valid email')
     .required('Email is required'),
-  phone_no: yup
-    .string()
-    .nullable()
-    .test(
-      'is-valid-phone',
-      'Invalid phone number format for selected country',
-      function (value) {
-        const { country } = this.parent
-        if (!value || !country?.code) return true // Skip validation if phone number or country is missing
-        try {
-          const phoneNumber = parsePhoneNumberFromString(value)
-          if (!phoneNumber) return false
-
-          // Check if the detected country matches the selected country
-          if (phoneNumber.country !== country.code) {
-            console.error(
-              `Phone number country mismatch: Expected ${country.code}, but got ${phoneNumber.country}`
-            )
-            return false
-          }
-
-          return phoneNumber.isValid()
-        } catch (error) {
-          console.error('Phone number parsing error:', error)
-          return false
-        }
-      }
-    ),
   country: yup.object().optional().nullable(),
   company_type: yup.object().optional().nullable(),
 })
