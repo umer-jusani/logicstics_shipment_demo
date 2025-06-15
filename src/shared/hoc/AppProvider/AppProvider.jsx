@@ -1,7 +1,6 @@
 'use client'
 import { DialogProvider } from '@/shared/context/DialogContext'
 import { ToastProvider } from '@/shared/context/ToastContext'
-import SocketProvider from '@/shared/context/socket/SocketProvider'
 import store from '@/store/store'
 import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
