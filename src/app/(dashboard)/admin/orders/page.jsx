@@ -43,8 +43,8 @@ const TendersPage = () => {
     itemId: null,
   })
   const [filters, setFilters] = useState({
-    status: null,
-    brand: null,
+    status: "",
+    brand: "",
   })
 
   const toggleConfirmationModal = (ele) => {
@@ -212,6 +212,7 @@ const TendersPage = () => {
             Filter By:
           </Typography>
           <SelectBox
+            initValue={""}
             label={'Brands'}
             size="small"
             items={BrandOptions}
@@ -219,9 +220,7 @@ const TendersPage = () => {
             minWidth="240px"
           />
           <SelectBox
-            // initValue={item?.product?.category}
-            // name={'product_category'}
-            // control={control}
+            initValue={""}
             label={'Status'}
             size="small"
             items={orderStatus}
