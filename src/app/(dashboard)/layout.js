@@ -16,7 +16,7 @@ const DashboardLayout = ({ children }) => {
         }}
       >
         <Header />
-        <Container maxWidth="xl" sx={{ py: { md: 4, sm: 3, xs: 2 }, position: "relative", minHeight: "calc(100vh - 20vh)" }}>
+        <Container maxWidth="xl" sx={{ py: { md: 4, sm: 3, xs: 2 }, position: "relative", minHeight: "80vh" }}>
           <GlobalUIContext>
             {children}
           </GlobalUIContext>
