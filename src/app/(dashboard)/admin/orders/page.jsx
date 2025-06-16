@@ -152,7 +152,7 @@ const TendersPage = () => {
         <IconButton
           onClick={() => {
             router.push(
-              `/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`
+              `/admin/orders/view/${item?.id}`
             )
           }}
         >

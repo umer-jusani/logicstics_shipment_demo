@@ -1,6 +1,9 @@
 'use client'
+import { GlobalUIContext, useUI } from '@/shared/centralizeManagement/context/GlobalUIContext'
 import { FLOW_SPACER } from '@/shared/constant/constant'
+import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
+import Loader from '@/shared/pure-components/loader/loader'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Accordion,
@@ -12,13 +15,34 @@ import {
   Typography,
 } from '@mui/material'
 import { useParams, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 const OrderDetailsAccordion = () => {
-//   let order = mockOrder
+  //   let order = mockOrder
   const params = useParams()
-  const orderId = params.orderId
-  const searchParams = useSearchParams()
-    const order = searchParams && JSON.parse(searchParams?.get('item'))
+  const orderId = params?.orderId
+  const [order, setOrderData] = useState(null)
+  const { toggleLoader } = useUI();
+
+  const getOrderData = async () => {
+    toggleLoader(); // Show loader
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: `orders/${orderId}`,
+        method: 'get',
+      })
+      setOrderData(responsedata ?? {})
+    } catch (error) {
+      console.log(error, 'error')
+    } finally {
+      toggleLoader(); // Hide loader
+    }
+
+  }
+
+  useEffect(() => {
+    getOrderData()
+  }, [])
 
   if (!orderId || !order) {
     return null
@@ -54,14 +78,14 @@ const OrderDetailsAccordion = () => {
                 <Typography fontWeight="medium">Status:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.status}</Typography>
+                <Typography>{order?.status}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">Quantity:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.product_quantity}</Typography>
+                <Typography>{order?.product_quantity}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
@@ -69,7 +93,7 @@ const OrderDetailsAccordion = () => {
               </Grid>
               <Grid item xs={12} sm={6}>
                 <Typography>
-                  {new Date(order.delivery_time).toLocaleString()}
+                  {new Date(order?.delivery_time).toLocaleString()}
                 </Typography>
               </Grid>
 
@@ -78,7 +102,7 @@ const OrderDetailsAccordion = () => {
               </Grid>
               <Grid item xs={12} sm={6}>
                 <Typography>
-                  {new Date(order.created_at).toLocaleString()}
+                  {new Date(order?.created_at).toLocaleString()}
                 </Typography>
               </Grid>
             </Grid>
@@ -106,42 +130,42 @@ const OrderDetailsAccordion = () => {
                 <Typography fontWeight="medium">Name:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.customer.name}</Typography>
+                <Typography>{order?.customer?.name}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">Email:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.customer.email}</Typography>
+                <Typography>{order?.customer?.email}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">Phone:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.customer.phone_number}</Typography>
+                <Typography>{order?.customer?.phone_number}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">Address:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.customer.address}</Typography>
+                <Typography>{order?.customer?.address}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">City:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.customer.city}</Typography>
+                <Typography>{order?.customer?.city}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">Payment Method:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.customer.payment_method}</Typography>
+                <Typography>{order?.customer?.payment_method}</Typography>
               </Grid>
             </Grid>
           </AccordionDetails>
@@ -168,28 +192,28 @@ const OrderDetailsAccordion = () => {
                 <Typography fontWeight="medium">Name:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.product.name}</Typography>
+                <Typography>{order?.product?.name}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">Category:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.product.category}</Typography>
+                <Typography>{order?.product?.category}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">Description:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order.product.description}</Typography>
+                <Typography>{order?.product?.description}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
                 <Typography fontWeight="medium">Price:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>${order.product.price}</Typography>
+                <Typography>${order?.product?.price}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
@@ -197,7 +221,7 @@ const OrderDetailsAccordion = () => {
               </Grid>
               <Grid item xs={12} sm={6}>
                 <Typography>
-                  ${Number(order.product.price) * order.product_quantity}
+                  ${Number(order?.product?.price) * order?.product_quantity}
                 </Typography>
               </Grid>
             </Grid>

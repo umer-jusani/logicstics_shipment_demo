@@ -4,10 +4,10 @@ import { GlobalUIContext } from './context/GlobalUIContext';
 
 export const UIProvider = ({ children }) => {
     return (
-        <GlobalUIContext>
-            {/* <InteractionContext> */}
-                {children}
-            {/* </InteractionContext> */}
-        </GlobalUIContext>
+        <>
+            {/* <GlobalUIContext> */}
+            {children}
+            {/* </GlobalUIContext> */}
+        </>
     );
 };
