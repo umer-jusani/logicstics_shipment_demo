@@ -18,7 +18,7 @@ let sideBarRoutes = {
     {
       id: 0,
       title: 'Orders',
-      href: '/admin/orders',
+      href: '/admin/orders/',
       icon: {
         filled: <DashboardIcon />,
         outline: <PeopleOutlineIcon />,
@@ -27,7 +27,7 @@ let sideBarRoutes = {
     {
       id: 1,
       title: 'Shipment',
-      href: '/admin/shipment',
+      href: '/admin/shipment/',
       icon: {
         filled: <PersonOutlineOutlinedIcon />,
         outline: <PeopleOutlineIcon />,
@@ -36,7 +36,7 @@ let sideBarRoutes = {
     {
       id: 2,
       title: 'Tracking',
-      href: '/admin/tracking',
+      href: '/admin/tracking/',
       icon: {
         filled: <PaidIcon />,
         outline: <PeopleOutlineIcon />,
@@ -45,7 +45,7 @@ let sideBarRoutes = {
     {
       id: 2,
       title: 'Dashboard',
-      href: '/admin/dashboard',
+      href: '/admin/dashboard/',
       icon: {
         filled: <PaidIcon />,
         outline: <PeopleOutlineIcon />,

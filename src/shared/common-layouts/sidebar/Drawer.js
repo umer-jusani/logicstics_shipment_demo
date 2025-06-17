@@ -102,11 +102,9 @@ function ResponsiveDrawer(props) {
           disableGutters
         >
           <Link
-            href={`/${
-              user?.role == ('super_admin' || 'admin') ? 'admin' : user?.role
-            }/${
-              user?.role == ('super_admin' || 'admin') ? 'dashboard' : 'home'
-            }`}
+            href={`/${user?.role == ('super_admin' || 'admin') ? 'admin' : user?.role
+              }/${user?.role == ('super_admin' || 'admin') ? 'dashboard' : 'home'
+              }`}
             style={{ marginInline: 'auto' }}
           >
             <Image
@@ -127,14 +125,7 @@ function ResponsiveDrawer(props) {
         {/* Listing Routes */}
         <List sx={{ alignSelf: 'flex-end' }}>
           {sideBarRoutes['admin']?.map((ele, i) => {
-            return ele?.children ? (
-              <NavItemCollapse
-                ele={ele}
-                key={i}
-                isSelected={isSelected}
-                openMenu={openMenu}
-              />
-            ) : (
+            return (
               <NavItem
                 ele={ele}
                 key={i}
