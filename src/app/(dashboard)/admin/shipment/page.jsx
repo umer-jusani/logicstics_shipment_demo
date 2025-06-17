@@ -118,7 +118,7 @@ const TendersPage = () => {
       </TableCell>
       <TableCell size="small">
         <IconButton onClick={() => {
-          router.push(`/admin/shipment/${item?.id}`)
+          router.push(`/admin/shipment/view?id=${item?.id}`)
         }}>
           <RemoveRedEyeIcon color="primary" />
         </IconButton>

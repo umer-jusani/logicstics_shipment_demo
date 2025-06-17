@@ -19,7 +19,7 @@ import {
   Typography,
 } from '@mui/material'
 import dayjs from 'dayjs'
-import { useParams, useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
 const transactionsThLabels = [
@@ -33,7 +33,8 @@ const transactionsThLabels = [
 
 const ViewShipment = () => {
   const router = useRouter()
-  const { shipmentId } = useParams() 
+  const searchParams = useSearchParams();
+  const shipmentId = searchParams.get('id');
   const [data, setData] = useState({})
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
