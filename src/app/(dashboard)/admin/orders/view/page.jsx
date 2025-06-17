@@ -1,9 +1,8 @@
 'use client'
-import { GlobalUIContext, useUI } from '@/shared/centralizeManagement/context/GlobalUIContext'
+import { useUI } from '@/shared/centralizeManagement/context/GlobalUIContext'
 import { FLOW_SPACER } from '@/shared/constant/constant'
 import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
-import Loader from '@/shared/pure-components/loader/loader'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Accordion,
@@ -14,13 +13,13 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 const OrderDetailsAccordion = () => {
   //   let order = mockOrder
-  const params = useParams()
-  const orderId = params?.orderId
+  const searchParams = useSearchParams();
+  const orderId = searchParams.get('id');
   const [order, setOrderData] = useState(null)
   const { toggleLoader } = useUI();
 

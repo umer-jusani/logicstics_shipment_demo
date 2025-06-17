@@ -1,9 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
-
+  trailingSlash: true,
   images: {
+    unoptimized: true,
     remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "edyug.com",
+        port: "",
+        pathname: "/img/**", // Allows images from the /img directory
+      },
       {
         protocol: 'https',
         // hostname: "*",
