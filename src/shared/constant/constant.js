@@ -35,8 +35,8 @@ export let status = {
     color: '#FFD580',
     icon: PendingActions,
   },
-  cancelled: { label: 'Cancelled', color: '#90EE90', icon: CheckCircle },
-  rejected: { label: 'Rejected', color: '#FFB6C1', icon: Cancel },
+  Completed: { label: 'Completed', color: '#90EE90', icon: CheckCircle },
+  Cancelled: { label: 'Cancelled', color: '#FFB6C1', icon: Cancel },
 }
 
 export const orderStatus = [
