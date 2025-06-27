@@ -121,8 +121,6 @@ const CreateShipments = () => {
       product_description: editItem?.product_description,
     })
 
-    console.log(editItem, "editItem?.ordersy")
-
     dispatch({ type: 'SET_ORDERS', payload: editItem?.orders || [] });
   }, [])
 
@@ -244,7 +242,7 @@ const CreateShipments = () => {
           fontWeight={'bold'}
           sx={{ textWrap: 'nowrap' }}
         >
-          Create Shipment
+          {editItem ? "Update" : "Create"} Shipment
         </Typography>
         <Chip
           label={`Select Order (${selOrders?.length})`}
@@ -352,7 +350,7 @@ const CreateShipments = () => {
                 isLoading={btnLoading}
                 disabled={!selOrders?.length}
               >
-                Create
+                {editItem ? "Update" : "Create"}
               </UIButton>
             </Stack>
           </Stack>
