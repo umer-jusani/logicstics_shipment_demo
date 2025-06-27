@@ -94,7 +94,7 @@ const ViewShipment = () => {
         <IconButton
           onClick={() => {
             router.push(
-              `/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`
+              `/admin/orders/view/?id=${item?.id}`
             )
           }}
         >
