@@ -125,9 +125,7 @@ const TendersPage = () => {
         <IconButton
           onClick={() => {
             router.push(
-              `/admin/shipment/create?item=${encodeURIComponent(
-                JSON.stringify(item)
-              )}`
+              `/admin/shipment/create?id=${item?.id}`
             )
           }}
         >

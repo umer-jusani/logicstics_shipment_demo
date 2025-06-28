@@ -22,7 +22,7 @@ import {
 } from '@mui/material'
 import dayjs from 'dayjs'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Fragment, useEffect, useReducer } from 'react'
+import { Fragment, useEffect, useReducer, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 const transactionsThLabels = [
@@ -75,8 +75,9 @@ const CreateShipments = () => {
   const { selOrders, page, data, loading, btnLoading } = state
   // edit
   const searchParams = useSearchParams()
-  const itemParam = searchParams?.get('item')
-  const editItem = itemParam ? JSON.parse(decodeURIComponent(itemParam)) : null
+  const itemParam = searchParams?.get('id')
+  const editItemId = itemParam ? JSON.parse(decodeURIComponent(itemParam)) : null
+  const [editItem, setEditItem] = useState(null)
   // form
   const { control, handleSubmit, reset, watch } = useForm()
   // total
@@ -107,21 +108,36 @@ const CreateShipments = () => {
     }
   }
 
+  async function fetchEditItem() {
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: `shipments/${editItemId}`,
+        method: 'get',
+      })
+
+      setEditItem(responsedata)
+
+      reset({
+        brand: responsedata?.brand,
+        product_quantity: responsedata?.product_quantity,
+        price: responsedata?.price,
+        product_name: responsedata?.product_name,
+        arriving_time_date: responsedata?.arriving_time_date
+          ? dayjs(responsedata.arriving_time_date)
+          : null,
+        product_description: responsedata?.product_description,
+      })
+
+      dispatch({ type: 'SET_ORDERS', payload: responsedata?.orders || [] });
+
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
   useEffect(() => {
-    if (!editItem) return
-
-    reset({
-      brand: editItem?.brand,
-      product_quantity: editItem?.product_quantity,
-      price: editItem?.price,
-      product_name: editItem?.product_name,
-      arriving_time_date: editItem?.arriving_time_date
-        ? dayjs(editItem.arriving_time_date)
-        : null,
-      product_description: editItem?.product_description,
-    })
-
-    dispatch({ type: 'SET_ORDERS', payload: editItem?.orders || [] });
+    if (!editItemId) return
+    fetchEditItem()
   }, [])
 
   useEffect(() => {
@@ -210,18 +226,20 @@ const CreateShipments = () => {
   )
 
   async function handleCreateShipment(data) {
-    dispatch({ type: 'SET_BTN_LOADING', payload: true })
+    dispatch({ type: 'SET_BTN_LOADING', payload: true });
+    const path = editItemId ? `shipments/${editItemId}` : 'shipments'
+    const method = editItemId ? 'patch' : 'post'
     try {
       await ApiManager({
-        path: '/shipments',
-        method: 'post',
+        path,
+        method,
         params: { ...data, orders: selOrders.map((item) => item.id) },
       })
-      showToast('Shipment Created Successfully', 'success')
+      showToast(editItem ? 'Shipment Updated Successfully' : 'Shipment Created Successfully', 'success')
       router.push('/admin/shipment')
     } catch (error) {
       console.log(error)
-      showToast('Failed to Create Shipment', 'error')
+      showToast(editItem ? 'Failed to Create Shipment' : 'Failed to Update Shipment', 'error')
     } finally {
       dispatch({ type: 'SET_BTN_LOADING', payload: false })
     }
@@ -242,7 +260,7 @@ const CreateShipments = () => {
           fontWeight={'bold'}
           sx={{ textWrap: 'nowrap' }}
         >
-          {editItem ? "Update" : "Create"} Shipment
+          {editItemId ? "Update" : "Create"} Shipment
         </Typography>
         <Chip
           label={`Select Order (${selOrders?.length})`}
@@ -350,7 +368,7 @@ const CreateShipments = () => {
                 isLoading={btnLoading}
                 disabled={!selOrders?.length}
               >
-                {editItem ? "Update" : "Create"}
+                {editItemId ? "Update" : "Create"}
               </UIButton>
             </Stack>
           </Stack>
