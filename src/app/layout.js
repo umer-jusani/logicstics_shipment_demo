@@ -1,14 +1,12 @@
 import AppProvider from '@/shared/hoc/AppProvider/AppProvider'
 import './globals.css'
-import Header from '@/shared/common-layouts/header/Header'
-import { Livvic } from 'next/font/google'
 
-const livvic = Livvic({
-  subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '900'],
-  style: ['normal', 'italic'],
-  variable: '--font-livvic',
-})
+// const livvic = Livvic({
+//   subsets: ['latin'],
+//   weight: ['100', '200', '300', '400', '500', '600', '700', '900'],
+//   style: ['normal', 'italic'],
+//   variable: '--font-livvic',
+// })
 
 export const metadata = {
   title: 'Bo&Lou',

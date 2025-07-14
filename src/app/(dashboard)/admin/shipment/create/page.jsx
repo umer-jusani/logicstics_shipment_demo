@@ -100,7 +100,7 @@ const CreateShipments = () => {
           brand: watch('brand') || null,
         },
       })
-      dispatch({ type: 'SET_DATA', payload: editItem ? { ...responsedata, data: [...responsedata?.data, ...editItem?.orders] } : responsedata })
+      dispatch({ type: 'SET_DATA', payload: editItem && editItem?.brand === watch('brand') ? { ...responsedata, data: [...responsedata?.data, ...editItem?.orders] } : responsedata })
     } catch (error) {
       console.log(error)
     } finally {
@@ -143,9 +143,12 @@ const CreateShipments = () => {
   useEffect(() => {
     getOrderData()
 
-    // return () => {
-    //   dispatch({ type: 'SET_ORDERS', payload: item?.orders || [] });
-    // }
+    return () => {
+      if (!editItem?.brand) return;
+      if (watch('brand') && (editItem?.brand == watch('brand'))) return dispatch({ type: 'SET_ORDERS', payload: editItem?.orders });
+      if (watch('brand') && (editItem?.brand !== watch('brand'))) return dispatch({ type: 'SET_ORDERS', payload: [] });
+
+    }
   }, [page, watch('brand') ? watch('brand') : null])
 
   function handleSelectOrder(order) {
@@ -233,7 +236,7 @@ const CreateShipments = () => {
       await ApiManager({
         path,
         method,
-        params: { ...data, orders: selOrders.map((item) => item.id) },
+        params: { ...data, orders: selOrders.map((item) => item.id), ...(editItem && { shipment_id: editItem?.id }) },
       })
       showToast(editItem ? 'Shipment Updated Successfully' : 'Shipment Created Successfully', 'success')
       router.push('/admin/shipment')
