@@ -9,12 +9,23 @@ import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined
 //posted-jobs
 import {
   DashboardIcon,
+  Inventory2OutlinedIcon,
+  InventoryIcon,
   PaidIcon
 } from '@/assests'
 // portfolio
 
 let sideBarRoutes = {
   admin: [
+    {
+      id: 0,
+      title: 'Products',
+      href: '/admin/products',
+      icon: {
+        filled: <InventoryIcon />,
+        outline: <Inventory2OutlinedIcon />,
+      },
+    },
     {
       id: 0,
       title: 'Orders',
@@ -52,7 +63,6 @@ let sideBarRoutes = {
       },
     },
   ],
-
 }
 
 export { sideBarRoutes }

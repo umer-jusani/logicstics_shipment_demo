@@ -36,6 +36,7 @@ export {
 
 // import from material ui icons
 import SearchIcon from '@mui/icons-material/Search'
+import InventoryIcon from '@mui/icons-material/Inventory';
 import NotificationsIcon from '@mui/icons-material/Notifications'
 import SettingsIcon from '@mui/icons-material/Settings'
 import AddIcon from '@mui/icons-material/Add'
@@ -60,13 +61,15 @@ import VisibilityIcon from '@mui/icons-material/Visibility'
 import WorkIcon from '@mui/icons-material/Work'
 import DoneAllIcon from '@mui/icons-material/DoneAll'
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
-
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 export {
   CloseIcon,
   EditIcon,
   SearchIcon,
   NotificationsIcon,
+  Inventory2OutlinedIcon,
   RemoveRedEyeIcon,
+  InventoryIcon,
   SettingsIcon,
   LogoutIcon,
   DeleteIcon,
