@@ -33,6 +33,8 @@ const ProductPage = () => {
         }
     }
 
+    // 
+
 
     useEffect(() => {
         getData()
@@ -40,7 +42,7 @@ const ProductPage = () => {
 
 
     return (
-        <Stack spacing={FLOW_SPACER} direction={"column"} justifyContent={'space-between'}>
+        <Stack rowGap={FLOW_SPACER} direction={"column"} justifyContent={'space-between'}>
             {/* Heading */}
             <Typography
                 variant="h4"
@@ -51,10 +53,12 @@ const ProductPage = () => {
             </Typography>
 
 
-            <Grid container columnGap={4}>
-                {data?.products.map(ele => (
-                    <ProductCard product={ele} />
-                ))}
+            <Grid container spacing={5}>
+                {data?.products.map(product =>
+                    product?.variants?.map((variant, index) => (
+                        <ProductCard key={variant.id || index} product={product} variant={variant} />
+                    ))
+                )}
             </Grid>
 
             {/* <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
