@@ -7,39 +7,41 @@ import axios from 'axios';
 import { useEffect, useState } from 'react'
 
 
-let apiKey = process.env.NEXT_PUBLIC_SHOPIFY_API_KEY
-let accessToken = process.env.NEXT_PUBLIC_SHOPIFY_ACCESS_TOKEN
-let domain = process.env.NEXT_PUBLIC_SHOPIFY_DOMAIN
+// let apiKey = process.env.NEXT_PUBLIC_SHOPIFY_API_KEY
+// let accessToken = process.env.NEXT_PUBLIC_SHOPIFY_ACCESS_TOKEN
+// let domain = process.env.NEXT_PUBLIC_SHOPIFY_DOMAIN
 
 const ProductPage = () => {
-    const [data, setData] = useState(productsData)
+    const [data, setData] = useState({})
 
 
     async function getData() {
         try {
+            const { data: responsedata } = await ApiManager({
+                path: `shopify-products`,
+                method: 'get',
+                params: {
+                    per_page: 20,
+                },
+            })
 
-            const response = await fetch(`https://${domain}/admin/api/2022-10/products.json`, {
-                method: "GET",
-                headers: {
-                    "X-Shopify-Access-Token": accessToken,
-                    "Content-Type": "application/json"
-                }
-            });
+            setData({
+                ...responsedata?.data,
+                data: responsedata?.data?.data.map(ele => ({
+                    ...ele,
+                    variants: JSON.parse(ele.variants)
+                }))
+            } || {})
 
-            const data = await response.json();
-            console.log(data);
         } catch (error) {
             console.error("Fetch error:", error);
         }
     }
 
-    // 
-
 
     useEffect(() => {
         getData()
     }, [])
-
 
     return (
         <Stack rowGap={FLOW_SPACER} direction={"column"} justifyContent={'space-between'}>
@@ -54,22 +56,12 @@ const ProductPage = () => {
 
 
             <Grid container spacing={5}>
-                {data?.products.map(product =>
+                {data?.data?.map(product =>
                     product?.variants?.map((variant, index) => (
                         <ProductCard key={variant.id || index} product={product} variant={variant} />
                     ))
                 )}
             </Grid>
-
-            {/* <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-                    <UIButton
-                        // startIcon={<AddIcon />}
-                        sx={{ px: 4 }}
-                    >
-                        Create Order
-                    </UIButton>
-                </Stack> */}
-
 
         </Stack>
     )
