@@ -90,6 +90,7 @@ let theme = createTheme({
       default: 'rgba(255, 255, 255, 1)',
       paper: 'rgba(245, 245, 245, 1)',
       lightPurple: 'rgba(235, 242, 255, 1)',
+      "100": '#f0dbe0ff',
     },
     divider: 'rgba(232, 232, 232, 1)',
   },
@@ -98,28 +99,3 @@ let theme = createTheme({
 theme = responsiveFontSizes(theme)
 
 export default theme
-
-let themeMode = {
-  light: {
-    divider: 'rgba(174, 174, 174, 1)',
-    background: {
-      default: 'rgba(0, 0, 0, 1)',
-      lightDefault: 'rgba(0, 0, 0, 0.5)',
-      primary: 'rgba(244, 198, 51, 1)',
-      secondary: 'rgba(24, 24, 27, 1)',
-      white: 'rgba(255, 255, 255, 1)',
-    },
-    border: {
-      primary: 'rgba(242, 242, 242, 1)',
-    },
-    text: {
-      primary: 'rgba(255, 255, 255, 1)',
-      body: 'rgba(255, 255, 255, 0.8)',
-      secondary: 'rgba(244, 198, 51, 1)',
-      darkGrey: 'rgba(255, 255, 255, 0.55)',
-      lightGrey: '#rgba(255, 255, 255, 0.85)',
-      darkBlue: 'rgba(24, 24, 27, 1)',
-      grey: '#rgba(138, 138, 138, 1)',
-    },
-  },
-}

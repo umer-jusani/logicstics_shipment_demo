@@ -2,8 +2,11 @@
 import ProductCard from '@/shared/components/product-card/ProductCard';
 import { FLOW_SPACER, productsData } from '@/shared/constant/constant'
 import ApiManager from '@/shared/hoc/useApiManager'
+import UIButton from '@/shared/pure-components/button/button';
+import Loader from '@/shared/pure-components/loader/loader';
 import { Grid, Stack, Typography } from '@mui/material'
 import axios from 'axios';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react'
 
 
@@ -12,32 +15,28 @@ import { useEffect, useState } from 'react'
 // let domain = process.env.NEXT_PUBLIC_SHOPIFY_DOMAIN
 
 const ProductPage = () => {
+    const router = useRouter()
     const [data, setData] = useState({})
-
-
+    const [loading, setLoading] = useState(true)
     async function getData() {
         try {
+            setLoading(true)
             const { data: responsedata } = await ApiManager({
-                path: `shopify-products`,
+                path: `/products`,
                 method: 'get',
                 params: {
                     per_page: 20,
                 },
             })
 
-            setData({
-                ...responsedata?.data,
-                data: responsedata?.data?.data.map(ele => ({
-                    ...ele,
-                    variants: JSON.parse(ele.variants)
-                }))
-            } || {})
+            setData(responsedata)
 
         } catch (error) {
             console.error("Fetch error:", error);
+        } finally {
+            setLoading(false)
         }
     }
-
 
     useEffect(() => {
         getData()
@@ -46,21 +45,38 @@ const ProductPage = () => {
     return (
         <Stack rowGap={FLOW_SPACER} direction={"column"} justifyContent={'space-between'}>
             {/* Heading */}
-            <Typography
-                variant="h4"
-                fontWeight={'bold'}
-                sx={{ textWrap: 'nowrap' }}
+            <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                justifyContent={'space-between'}
+                spacing={2}
             >
-                My Products
-            </Typography>
+                <Typography
+                    variant="h4"
+                    fontWeight={'bold'}
+                    sx={{ textWrap: 'nowrap' }}
+                >
+                    My Products
+                </Typography>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                    <UIButton
+                        // startIcon={<AddIcon />}
+                        callback={() => router.push('/admin/products/add')}
+                        sx={{ px: 4 }}
+                    >
+                        Add Product
+                    </UIButton>
+                </Stack>
+            </Stack>
 
 
             <Grid container spacing={5}>
-                {data?.data?.map(product =>
-                    product?.variants?.map((variant, index) => (
-                        <ProductCard key={variant.id || index} product={product} variant={variant} />
-                    ))
-                )}
+                {loading ? <Loader /> : data?.data?.map((product, index) => (
+                    <ProductCard
+                        key={product.id || index}
+                        product={product}
+                        variant={product.variants?.[0] || null}
+                    />
+                ))}
             </Grid>
 
         </Stack>

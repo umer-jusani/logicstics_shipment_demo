@@ -52,6 +52,8 @@ const UIFileUploader = ({
         return
       }
 
+      console.log(acceptedFiles, "acceptedFiles")
+
       const invalidFiles = acceptedFiles?.filter(
         (file) => !accept.includes(file.type)
       )

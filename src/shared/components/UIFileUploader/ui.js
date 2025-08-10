@@ -6,6 +6,7 @@ export const StyledCardDropzone = styled(Box, {
 })(({ theme, isDragActive }) => ({
   width: '100%',
   display: 'flex',
+  minHeight: "16rem",
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
@@ -24,7 +25,7 @@ export const StyledCardDropzone = styled(Box, {
 
   ...(isDragActive
     ? {
-        backgroundColor: theme.palette.background.lightDark,
+        backgroundColor: theme.palette.background["100"],
       }
     : {}),
 }));
