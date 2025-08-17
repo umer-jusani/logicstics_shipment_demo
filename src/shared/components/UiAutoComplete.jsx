@@ -54,12 +54,10 @@ export default function UiAutoComplete({
     setIsLoading(true)
     try {
       const { data } = await ApiManager({ path: finalPath })
-      console.log('API Response:', data)
 
       if (data?.data) {
         // Handle paginated response format - products are directly in data.data
         let products = data.data;
-        console.log('Extracted products:', products)
 
         // Ensure products is an array
         if (!Array.isArray(products)) {

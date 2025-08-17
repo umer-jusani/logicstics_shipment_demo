@@ -29,8 +29,6 @@ const CreateOrders = () => {
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [total_price, setTotalPrice] = useState(0);
 
-  console.log(selectedProducts, "selectedProducts")
-
   // Modal state management
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [modalData, setModalData] = useState(null)
@@ -77,8 +75,6 @@ const CreateOrders = () => {
 
   useEffect(() => {
     if (!item) return
-
-    console.log(item)
 
     reset({
       customer_name: item?.customer?.name,
@@ -186,7 +182,6 @@ const CreateOrders = () => {
             control={control}
             label="Product Name"
             onChange={(e) => {
-              console.log(e, 'e')
               openModal(e)
             }}
             size="small"
