@@ -2,9 +2,8 @@
 
 import UiAutoComplete from '@/shared/components/UiAutoComplete'
 import {
-  BrandOptions,
   FLOW_SPACER,
-  orderStatus,
+  orderStatus
 } from '@/shared/constant/constant'
 import { useToast } from '@/shared/context/ToastContext'
 import UIDatePicker from '@/shared/form-control/DatePicker'
@@ -25,7 +24,7 @@ const CreateOrders = () => {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
-  const item = searchParams && JSON.parse(searchParams?.get('item'))
+  const id = searchParams && searchParams?.get('id')
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [total_price, setTotalPrice] = useState(0);
 
@@ -73,26 +72,34 @@ const CreateOrders = () => {
     formState: { errors: modalErrors },
   } = useForm()
 
-  useEffect(() => {
-    if (!item) return
 
-    reset({
-      customer_name: item?.customer?.name,
-      customer_address: item?.customer?.address,
-      customer_city: item?.customer?.city,
-      customer_payment_method: item?.customer?.payment_method,
-      customer_phone_number: item?.customer?.phone_number,
-      customer_email: item?.customer?.email,
-      product_name: item?.product?.name,
-      brand: item?.product?.brand,
-      product_price: item?.product?.price,
-      product_quantity: item?.product_quantity,
-      status: item?.status,
-      product_category: item?.product?.category,
-      delivery_time: item?.delivery_time ? dayjs(item.delivery_time) : null,
-      product_description: item?.product?.description,
-    })
-  }, []);
+  const getSingleOrder = async () => {
+    try {
+      const { data: responsedata } = await ApiManager({
+        path: `orders/${id}`,
+        method: 'get',
+      })
+      reset({
+        customer_name: responsedata?.customer?.name,
+        customer_address: responsedata?.customer?.address,
+        customer_city: responsedata?.customer?.city,
+        customer_payment_method: responsedata?.customer?.payment_method,
+        customer_phone_number: responsedata?.customer?.phone_number,
+        customer_email: responsedata?.customer?.email,
+        delivery_time: responsedata?.delivery_time ? dayjs(responsedata.delivery_time) : null,
+        status: responsedata?.status,
+      })
+      setSelectedProducts(responsedata?.order_items || [])
+      setTotalPrice(responsedata?.total_price || 0)
+    } catch (error) {
+      console.log(error, 'error')
+    }
+  }
+
+  useEffect(() => {
+    if (!id) return
+    getSingleOrder()
+  }, [id]);
 
   async function handleCreateOrder(data) {
     if (selectedProducts.length === 0) {
@@ -101,24 +108,24 @@ const CreateOrders = () => {
     }
 
     setLoading(true)
-    const path = item ? `orders/${item.id}` : 'orders'
-    const method = item ? 'patch' : 'post'
+    const path = id ? `orders/${id}` : 'orders'
+    const method = id ? 'patch' : 'post'
     try {
       const { data: responsedata } = await ApiManager({
         path,
         method,
-        params: { ...data, total_price: total_price, products: selectedProducts.map(product => ({ id: product?.id, quantity: product?.product_quantity, variant_id: product?.selected_variant?.id })) },
+        params: { ...data, total_price: total_price, products: selectedProducts.map(product => ({ id: product?.id, quantity: product?.product_quantity, variant_id: product?.selected_variant ? product?.selected_variant?.id : product?.product?.id })) },
       })
 
       showToast(
-        item ? 'Order Updated Successfully' : 'Order Created Successfully',
+        id ? 'Order Updated Successfully' : 'Order Created Successfully',
         'success'
       )
       router.push('/admin/orders')
     } catch (error) {
       console.log(errors, 'errors')
       showToast(
-        item ? 'Failed to Update Order' : 'Failed to Create Order',
+        id ? 'Failed to Update Order' : 'Failed to Create Order',
         'error'
       )
     } finally {
@@ -141,10 +148,10 @@ const CreateOrders = () => {
           fontWeight={'bold'}
           sx={{ textWrap: 'nowrap' }}
         >
-          Create Orders
+          {id ? 'Edit Order' : 'Create Order'}
         </Typography>
 
-        {selectedProducts.length > 0 && (
+        {selectedProducts?.length > 0 && (
           <Stack
             direction="row"
             alignItems="center"
@@ -244,11 +251,10 @@ const CreateOrders = () => {
             sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
-        {item ? (
+        {id ? (
           <Grid2 item size={6}>
             <SelectBox
               name={'status'}
-              initValue={item?.status}
               control={control}
               label={'Status'}
               size="small"
@@ -283,13 +289,13 @@ const CreateOrders = () => {
           fontWeight={'bold'}
           sx={{ textWrap: 'nowrap' }}
         >
-          Selected Product
+          Selected Products
         </Typography>
 
         <Stack direction="row" gap={2} mt={2} flexWrap="wrap">
           {selectedProducts?.map((product) => (
             <Chip
-              label={`${product?.name} - ${product?.brand}`}
+              label={`${product?.name || product?.product?.name} - ${product?.brand || product?.product?.brand}`}
               size="medium"
               color="primary"
               variant=""

@@ -17,8 +17,8 @@ export const BrandOptions = [
     value: 'zara',
   },
   {
-    label: 'Sheens',
-    value: 'sheens',
+    label: 'Shein',
+    value: 'Shein',
   },
   {
     label: 'Shahzaib Saeed',

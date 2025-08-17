@@ -19,10 +19,10 @@ import AddVariants from './components/AddVariants'
 
 const AddProduct = () => {
     const router = useRouter()
-    const [loading, setLoading] = useState(false)
     const { showToast } = useToast()
     const searchParams = useSearchParams()
     const productId = searchParams?.get('id')
+    const [loading, setLoading] = useState(false)
     // variant component stuff
     const [ProdVariants, SetProdVariants] = useState([]);
     const [images, setImages] = useState([])
@@ -105,33 +105,41 @@ const AddProduct = () => {
 
         console.log(data)
 
-        // Convert images to base64
-        let base64Images = []
+        // Process images - handle both new files and existing URLs
+        let processedImages = []
         if (data.images && data.images.length > 0) {
             for (let i = 0; i < data.images.length; i++) {
-                const file = data.images[i]
-                try {
-                    const base64 = await convertToBase64(file)
-                    base64Images.push(base64)
-                } catch (error) {
-                    console.error('Error converting image to base64:', error)
-                    showToast("Error processing images", "error")
-                    setLoading(false)
-                    return
+                const item = data.images[i]
+
+                // If it's a File object (new upload), convert to base64
+                if (item instanceof File) {
+                    try {
+                        const base64 = await convertToBase64(item)
+                        processedImages.push(base64)
+                    } catch (error) {
+                        console.error('Error converting image to base64:', error)
+                        showToast("Error processing images", "error")
+                        setLoading(false)
+                        return
+                    }
+                }
+                // If it's already a URL string (existing image), keep it as is
+                else if (typeof item === 'string' || item.url) {
+                    processedImages.push(item.url || item)
                 }
             }
         }
 
         let payload = {
             ...data,
-            images: base64Images,
+            images: processedImages,
             variants: ProdVariants
         }
 
         try {
             await ApiManager({
-                path: `products`,
-                method: productId ? 'patch' : 'post',
+                path: `products/${productId}`,
+                method: productId ? 'put' : 'post',
                 params: payload
             })
             showToast("Product Created Successfully", "success")

@@ -144,7 +144,7 @@ const TendersPage = () => {
       <TableCell size="small">
         <Typography>{item?.total_price}</Typography>
       </TableCell>
-       
+
       <TableCell size="small">
         <IconButton
           onClick={() => {
@@ -157,7 +157,7 @@ const TendersPage = () => {
         </IconButton>
         <IconButton
           onClick={() => {
-            router.push(`/admin/orders/create?item=${JSON.stringify(item)}`)
+            router.push(`/admin/orders/create?id=${item?.id}`)
           }}
         >
           <EditIcon color="primary" />
