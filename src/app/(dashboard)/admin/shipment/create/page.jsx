@@ -21,23 +21,20 @@ import {
   Typography,
 } from '@mui/material'
 import dayjs from 'dayjs'
+import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Fragment, useEffect, useReducer, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 const transactionsThLabels = [
   'Select',
+  'Image',
   'Order Id',
+  'Variant Id',
   'Brand',
-  'Customer Name',
-  'Customer Address',
-  'City',
-  'Phone Number',
-  'email',
-  'Status',
   'Product Name',
-  'Product Price',
-  'Action',
+  'Variant',
+  'Variant Price',
 ]
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } }
@@ -83,24 +80,24 @@ const CreateShipments = () => {
   // total
   const allSelected = selOrders.length === data.data.length
   const selectedOrdersTotal = selOrders.reduce(
-    (acc, order) => acc + parseFloat(order.product?.price || 0),
+    (acc, order) => acc + parseFloat(order.variant?.price || 0),
     0
   )
 
   async function getOrderData() {
-    dispatch({ type: 'SET_LOADING', payload: true })
+    dispatch({ type: 'SET_LOADING', payload: true });
     try {
       const { data: responsedata } = await ApiManager({
-        path: `orders`,
+        path: `order-item`,
         method: 'get',
         params: {
           limit: 10,
           page: page,
-          status: 'Pending',
           brand: watch('brand') || null,
+          // status: 'Pending',
         },
       })
-      dispatch({ type: 'SET_DATA', payload: editItem && editItem?.brand === watch('brand') ? { ...responsedata, data: [...responsedata?.data, ...editItem?.orders] } : responsedata })
+      dispatch({ type: 'SET_DATA', payload: editItem && editItem?.brand === watch('brand') ? { ...responsedata?.data, data: [...responsedata?.data, ...editItem?.orders] } : responsedata?.data })
     } catch (error) {
       console.log(error)
     } finally {
@@ -177,53 +174,25 @@ const CreateShipments = () => {
         />
       </TableCell>
       <TableCell>
-        <Typography>{item.id}</Typography>
+        <Image src={item?.product?.images[0]?.image} alt={item?.product?.name} width={50} height={50} />
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.order_id}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.variant_id}</Typography>
       </TableCell>
       <TableCell>
         <Typography>{item?.product?.brand}</Typography>
       </TableCell>
       <TableCell>
-        <Typography>{item.customer?.name}</Typography>
-      </TableCell>
-      <TableCell>
-        <Typography>{'$' + item?.customer?.address}</Typography>
-      </TableCell>
-      <TableCell>
-        <Typography>{item?.customer?.city}</Typography>
-      </TableCell>
-      <TableCell>
-        <Typography>{item?.customer?.phone_number}</Typography>
-      </TableCell>
-      <TableCell>
-        <Typography>{item?.customer?.email}</Typography>
-      </TableCell>
-      <TableCell>
-        <Chip
-          label={status[item?.status]?.label}
-          sx={{
-            fontWeight: 'medium',
-            textTransform: 'capitalize',
-            bgcolor: status[item?.status]?.color,
-          }}
-        />
-      </TableCell>
-      <TableCell>
         <Typography>{item?.product?.name}</Typography>
       </TableCell>
       <TableCell>
-        <Typography>{item?.product?.price}</Typography>
+        <Typography>{item?.variant?.name}</Typography>
       </TableCell>
       <TableCell>
-        <IconButton
-          onClick={(e) => {
-            e.stopPropagation()
-            router.push(
-              `/admin/orders/view/${item?.id}?item=${JSON.stringify(item)}`
-            )
-          }}
-        >
-          <RemoveRedEyeIcon color="primary" />
-        </IconButton>
+        <Typography>{item?.variant?.price}</Typography>
       </TableCell>
     </StyledTableRow>
   )
@@ -236,7 +205,12 @@ const CreateShipments = () => {
       await ApiManager({
         path,
         method,
-        params: { ...data, orders: selOrders.map((item) => item.id), ...(editItem && { shipment_id: editItem?.id }) },
+        params: {
+          ...data,
+          total_price_variant: selectedOrdersTotal,
+          order_items: selOrders.map((item) => item.id),
+          ...(editItem && { shipment_id: editItem?.id })
+        },
       })
       showToast(editItem ? 'Shipment Updated Successfully' : 'Shipment Created Successfully', 'success')
       router.push('/admin/shipment')
@@ -299,8 +273,8 @@ const CreateShipments = () => {
         <Grid2 item size={6}>
           <InputField
             control={control}
-            name={'product_quantity'}
-            label="Product Quantity"
+            name={'shipment_quantity'}
+            label="Shipment Quantity"
             size="small"
             type="number"
             sx={{ backgroundColor: 'white' }}
@@ -326,7 +300,7 @@ const CreateShipments = () => {
         <Grid2 item size={6}>
           <InputField
             control={control}
-            name={'product_description'}
+            name={'shipment_description'}
             label="Description"
             size="small"
             min={6}

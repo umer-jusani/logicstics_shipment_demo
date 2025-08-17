@@ -17,7 +17,10 @@ const transactionsThLabels = [
   "Shipment Id",
   'Brand',
   'Shipment Price',
-  'Product Quantity',
+  'Shipment Description',
+  'Total Price Variant',
+  'Shipment Quantity',
+  "No of Orders",
   'Arriving Time',
   'Created At',
   'Action',
@@ -106,7 +109,16 @@ const TendersPage = () => {
         <Typography>{item?.price}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.product_quantity}</Typography>
+        <Typography>{item?.shipment_description?.slice(0, 40)}...</Typography>
+      </TableCell>
+      <TableCell size="small">
+        <Typography>{item?.total_price_variant}</Typography>
+      </TableCell>
+      <TableCell size="small">
+        <Typography>{item?.shipment_quantity}</Typography>
+      </TableCell>
+      <TableCell size="small">
+        <Typography>{item?.order_items?.length}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>
