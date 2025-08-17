@@ -1,5 +1,6 @@
 'use client'
 
+import UiAutoComplete from '@/shared/components/UiAutoComplete'
 import {
   BrandOptions,
   FLOW_SPACER,
@@ -12,7 +13,8 @@ import SelectBox from '@/shared/form-control/select-box'
 import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import UIButton from '@/shared/pure-components/button/button'
-import { Grid2, Stack, Typography } from '@mui/material'
+import ModalWrapper from '@/shared/pure-components/ModalWrapper/ModalWrapper'
+import { Chip, Grid2, Stack, Typography } from '@mui/material'
 import dayjs from 'dayjs'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -24,6 +26,38 @@ const CreateOrders = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const item = searchParams && JSON.parse(searchParams?.get('item'))
+  const [selectedProducts, setSelectedProducts] = useState([]);
+  const [total_price, setTotalPrice] = useState(0);
+
+  console.log(selectedProducts, "selectedProducts")
+
+  // Modal state management
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [modalData, setModalData] = useState(null)
+
+  // Modal management functions
+  const openModal = (data = null) => {
+    setModalData(data)
+    setIsModalOpen(true)
+  }
+
+  const closeModal = (isSuccess = false) => {
+    if (!isSuccess) {
+      showToast('Product not added', 'error')
+    }
+    setIsModalOpen(false)
+    setModalData(null)
+  }
+
+  const handleModalSubmit = ({ product_quantity }) => {
+    if (!product_quantity) {
+      showToast('Please enter product quantity', 'error')
+      return
+    }
+    setSelectedProducts((prev) => [...prev, { ...modalData, product_quantity }])
+    closeModal(true)
+    setTotalPrice(prev => prev + Number(product_quantity) * Number(modalData?.selected_variant?.price))
+  }
 
   // This will be logged on the server during the initial render
   // and on the client on subsequent navigations.
@@ -32,6 +66,13 @@ const CreateOrders = () => {
     handleSubmit,
     reset,
     formState: { errors },
+  } = useForm()
+
+  const {
+    control: modalControl,
+    handleSubmit: modalHandleSubmit,
+    reset: modalReset,
+    formState: { errors: modalErrors },
   } = useForm()
 
   useEffect(() => {
@@ -47,7 +88,7 @@ const CreateOrders = () => {
       customer_phone_number: item?.customer?.phone_number,
       customer_email: item?.customer?.email,
       product_name: item?.product?.name,
-      brand: item?.product?.brand, 
+      brand: item?.product?.brand,
       product_price: item?.product?.price,
       product_quantity: item?.product_quantity,
       status: item?.status,
@@ -55,9 +96,14 @@ const CreateOrders = () => {
       delivery_time: item?.delivery_time ? dayjs(item.delivery_time) : null,
       product_description: item?.product?.description,
     })
-  }, [])
+  }, []);
 
   async function handleCreateOrder(data) {
+    if (selectedProducts.length === 0) {
+      showToast('Please select at least one product', 'error')
+      return
+    }
+
     setLoading(true)
     const path = item ? `orders/${item.id}` : 'orders'
     const method = item ? 'patch' : 'post'
@@ -65,7 +111,7 @@ const CreateOrders = () => {
       const { data: responsedata } = await ApiManager({
         path,
         method,
-        params: data,
+        params: { ...data, total_price: total_price, products: selectedProducts.map(product => ({ id: product?.id, quantity: product?.product_quantity, variant_id: product?.selected_variant?.id })) },
       })
 
       showToast(
@@ -101,6 +147,29 @@ const CreateOrders = () => {
         >
           Create Orders
         </Typography>
+
+        {selectedProducts.length > 0 && (
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap={1}
+            sx={{
+              backgroundColor: 'grey.100',
+              px: 3,
+              py: 1.5,
+              borderRadius: 1,
+              border: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            <Typography variant="subtitle1" color="text.secondary">
+              Subtotal:
+            </Typography>
+            <Typography variant="h6" color="primary.main" fontWeight="bold">
+              {total_price}
+            </Typography>
+          </Stack>
+        )}
       </Stack>
 
       {/* Forms */}
@@ -110,6 +179,20 @@ const CreateOrders = () => {
         component={'form'}
         onSubmit={handleSubmit(handleCreateOrder)}
       >
+        <Grid2 item size={12}>
+          <UiAutoComplete
+            url="/products"
+            name="product_name"
+            control={control}
+            label="Product Name"
+            onChange={(e) => {
+              console.log(e, 'e')
+              openModal(e)
+            }}
+            size="small"
+            style={{ backgroundColor: 'white' }}
+          />
+        </Grid2>
         <Grid2 item size={6}>
           <InputField
             name="customer_name"
@@ -166,46 +249,6 @@ const CreateOrders = () => {
             sx={{ backgroundColor: 'white' }}
           />
         </Grid2>
-        <Grid2 item size={6}>
-          <InputField
-            name="product_name"
-            control={control}
-            label="Product Name"
-            size="small"
-            sx={{ backgroundColor: 'white' }}
-          />
-        </Grid2>
-        <Grid2 item size={6}>
-          <InputField
-            name="product_price"
-            control={control}
-            label="Product Price"
-            size="small"
-            type="number"
-            sx={{ backgroundColor: 'white' }}
-          />
-        </Grid2>
-        <Grid2 item size={6}>
-          <InputField
-            name="product_quantity"
-            control={control}
-            label="Product Quantity"
-            size="small"
-            type="number"
-            sx={{ backgroundColor: 'white' }}
-          />
-        </Grid2>
-        <Grid2 item size={6}>
-          <SelectBox
-            initValue={item?.product?.category}
-            name={'brand'}
-            control={control}
-            label={'Brand'}
-            size="small"
-            items={BrandOptions}
-            minWidth="100%"
-          />
-        </Grid2>
         {item ? (
           <Grid2 item size={6}>
             <SelectBox
@@ -226,19 +269,6 @@ const CreateOrders = () => {
             label={'Delivery Time'}
           />
         </Grid2>
-        <Grid2 item size={6}>
-          <InputField
-            name="product_description"
-            control={control}
-            label="Product Description"
-            size="small"
-            min={6}
-            multiline={true}
-            minRows={6}
-            sx={{ backgroundColor: 'white' }}
-          />
-        </Grid2>
-
         <Grid2 item size={12}>
           <Stack gap={2} direction={'row'} justifyContent={'flex-end'} mt={4}>
             <UIButton variant="outlined" sx={{ color: 'primary.main' }}>
@@ -251,55 +281,70 @@ const CreateOrders = () => {
         </Grid2>
       </Grid2>
 
-      {/* <SectionWrapper>
-      <Stack
-        py={{ md: 1, xs: 2 }}
-        data-role="header"
-        width={'100%'}
-        direction={'row'}
-        gap={2}
-        flexWrap="wrap"
-        alignItems={'center'}
-      >
-        <Typography variant="body1" fontWeight="medium">
-          Filter By:
+      {/*  */}
+      <Stack>
+        <Typography
+          variant="h4"
+          fontWeight={'bold'}
+          sx={{ textWrap: 'nowrap' }}
+        >
+          Selected Product
         </Typography>
+
+        <Stack direction="row" gap={2} mt={2} flexWrap="wrap">
+          {selectedProducts?.map((product) => (
+            <Chip
+              label={`${product?.name} - ${product?.brand}`}
+              size="medium"
+              color="primary"
+              variant=""
+              sx={{
+                color: 'white',
+                textTransform: 'capitalize',
+                "& .MuiChip-deleteIcon": {
+                  color: 'white !important',
+                },
+                "& .MuiChip-deleteIcon:hover": {
+                  color: 'white !important',
+                }
+              }}
+              onDelete={() => {
+                setSelectedProducts((prev) => prev.filter((p) => p.id !== product.id))
+              }}
+            />
+          ))}
+        </Stack>
+
       </Stack>
 
-      <Stack data-role="content">
-        <TableContainer
-          sx={{ whiteSpace: 'noWrap' }}
-          thContent={transactionsThLabels.map((value, i) => (
-            <TableCell
-              key={i}
-              sx={{
-                position: i === 0 && 'sticky',
-                left: 0,
-                bgcolor: 'white',
-              }}
-            >
-              <Typography
-                variant="h6"
-                color="text.primary"
-                fontWeight={'bold'}
-              >
-                {value}
-              </Typography>
-            </TableCell>
-          ))}
-          spanTd={transactionsThLabels.length}
-          // page={page}
-          // totalPages={totalPage}
-          // callBack={loadMore}
-          // isLoading={loading}
-          // isContent={transactions?.length}
+      {/* Modal Wrapper */}
+      <ModalWrapper
+        open={isModalOpen}
+        onClose={closeModal}
+        title="Select Quantity"
+        maxWidth="sm"
+        submitBtnTitle="Add"
+      >
+        <Grid2
+          container
+          spacing={2}
+          component={'form'}
+          onSubmit={modalHandleSubmit(handleModalSubmit)}
         >
-          {fakeTenders?.map((item, i) => {
-            return <Fragment key={i + 1}>{renderRow(item, i)}</Fragment>
-          })}
-        </TableContainer>
-      </Stack>
-    </SectionWrapper> */}
+          <Grid2 item size={12}>
+            <InputField
+              name="product_quantity"
+              control={modalControl}
+              label="Product Quantity"
+              size="small"
+              sx={{ backgroundColor: 'white' }}
+            />
+          </Grid2>
+          <UIButton type="submit">
+            Add
+          </UIButton>
+        </Grid2>
+      </ModalWrapper>
     </Stack>
   )
 }

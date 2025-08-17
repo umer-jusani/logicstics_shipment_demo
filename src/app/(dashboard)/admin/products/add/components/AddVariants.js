@@ -8,54 +8,72 @@ import ModalWrapper from '@/shared/pure-components/ModalWrapper/ModalWrapper'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
 import { Grid2, IconButton, Stack, TableCell, Typography } from '@mui/material'
-import React, { Fragment, useState } from 'react'
+import React, { Fragment, useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 
 const transactionsThLabels = [
     'Price',
-    'Size',
-    'Color',
+    'Name',
+    // 'Color',
     'Action',
 ]
 
-const AddVariants = ({ SetProdVariants: updateVariant }) => {
-    const [ProdVariants, SetProdVariants] = useState([]);
+const AddVariants = ({ SetProdVariants: updateVariant, ProdVariants: initialVariants }) => {
+    const [ProdVariants, SetProdVariants] = useState(initialVariants || []);
     const {
         control: variantControl,
         handleSubmit: variantHandleSubmit,
+        reset: resetVariantForm
     } = useForm()
     const [open, setOpen] = useState(false);
 
+    // Sync local state with parent state when props change
+    useEffect(() => {
+        SetProdVariants(initialVariants || []);
+    }, [initialVariants]);
+
+    console.log(ProdVariants, "ProdVariants")
+    console.log(initialVariants, "initialVariants from props")
+
     const handleOpen = () => setOpen(true);
-    const handleClose = () => setOpen(false);
+    const handleClose = () => {
+        setOpen(false);
+        resetVariantForm(); // Reset form when closing modal
+    };
 
     function handleVariants(data) {
-        SetProdVariants([...ProdVariants, data]);
-        updateVariant((prev) => [...prev, data]);
-        handleClose()
+        const newVariant = {
+            ...data,
+            id: Date.now() // Add unique ID for better management
+        };
+        
+        const updatedVariants = [...ProdVariants, newVariant];
+        SetProdVariants(updatedVariants);
+        updateVariant(updatedVariants);
+        handleClose();
     }
 
     function deleteVariants(indx) {
         let FilteredData = ProdVariants?.filter((ele, index) => index !== indx)
-        updateVariant(FilteredData)
-        SetProdVariants(FilteredData)
+        SetProdVariants(FilteredData);
+        updateVariant(FilteredData);
     }
 
 
     const renderRow = (item, index) => (
         <StyledTableRow key={index}>
             <TableCell size="small">
-                <Typography>{item?.variant_product_price}</Typography>
+                <Typography>{item?.price}</Typography>
             </TableCell>
             <TableCell
                 size="small"
                 sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
             >
-                <Typography variant="body1">{item?.variant_product_size}</Typography>
+                <Typography variant="body1">{item?.name}</Typography>
             </TableCell>
-            <TableCell size="small">
-                <Typography>{item?.variant_color}</Typography>
-            </TableCell>
+            {/* <TableCell size="small">
+                <Typography>{item?.color}</Typography>
+            </TableCell> */}
 
             <TableCell size="small">
                 <IconButton onClick={() => deleteVariants(index)}>
@@ -93,24 +111,24 @@ const AddVariants = ({ SetProdVariants: updateVariant }) => {
                     >
                         <Grid2 item size={12}>
                             <InputField
-                                name="variant_product_size"
+                                name="name"
                                 control={variantControl}
-                                label="Product Size"
+                                label="name"
                                 size="small"
                                 sx={{ backgroundColor: 'white' }}
                             />
                         </Grid2>
-                        <Grid2 item size={12}>
+                        {/* <Grid2 item size={12}>
                             <ColorInputField
                                 name="variant_color"
                                 control={variantControl}
                                 label="Product Color"
                                 rules={{ required: 'Color is required' }}
                             />
-                        </Grid2>
+                        </Grid2> */}
                         <Grid2 item size={12}>
                             <InputField
-                                name="variant_product_price"
+                                name="price"
                                 control={variantControl}
                                 label="Product Price"
                                 size="small"
@@ -192,4 +210,4 @@ const AddVariants = ({ SetProdVariants: updateVariant }) => {
     )
 }
 
-export default React.memo(AddVariants)
+export default AddVariants

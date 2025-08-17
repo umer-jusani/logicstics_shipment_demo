@@ -28,7 +28,6 @@ const transactionsThLabels = [
   'Status',
   'Product Name',
   'Product Price',
-  'Brand',
   'Action',
 ]
 
@@ -143,11 +142,9 @@ const TendersPage = () => {
         <Typography>{item?.product?.name}ss</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.product?.price}</Typography>
+        <Typography>{item?.total_price}</Typography>
       </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.product?.brand}</Typography>
-      </TableCell>
+       
       <TableCell size="small">
         <IconButton
           onClick={() => {

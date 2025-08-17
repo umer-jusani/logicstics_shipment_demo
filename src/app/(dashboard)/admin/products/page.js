@@ -72,6 +72,7 @@ const ProductPage = () => {
             <Grid container spacing={5}>
                 {loading ? <Loader /> : data?.data?.map((product, index) => (
                     <ProductCard
+                        getData={getData}
                         key={product.id || index}
                         product={product}
                         variant={product.variants?.[0] || null}

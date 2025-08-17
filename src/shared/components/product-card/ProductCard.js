@@ -1,16 +1,49 @@
-import { StarBorderIcon } from '@/assests'
+import { DeleteIcon, EditIcon, StarBorderIcon } from '@/assests'
 import UIButton from '@/shared/pure-components/button/button'
 import { Box, Card, CardContent, Divider, Grid, Stack, Typography, Button, Menu, MenuItem } from '@mui/material'
 import React from 'react'
 import ImageSlider from '@/shared/components/ImageSlider'
+import ConfirmationModalWrapper from '@/shared/pure-components/ConfirmationModel/ConfirmationModel'
+import ApiManager from '@/shared/hoc/useApiManager'
+import { useRouter } from 'next/navigation'
+import { useToast } from '@/shared/context/ToastContext'
 
-const ProductCard = ({ product, variant }) => {
+const ProductCard = ({ product, variant, getData }) => {
+    const [showDeleteModal, setShowDeleteModal] = React.useState(false);
+    const router = useRouter()
+    const { showToast } = useToast();
+
+    const handleDeleteClick = () => {
+        setShowDeleteModal(true);
+    };
+
+    const handleDeleteConfirm = async () => {
+        try {
+            await ApiManager({
+                path: `/products/${product?.id}`,
+                method: 'delete',
+            })
+            showToast("Product Deleted Successfully", "success")
+            getData()
+            router.push('/admin/products')
+        } catch (error) {
+            console.log(error)
+            showToast("Failed to Delete Product", "error")
+        } finally {
+            setShowDeleteModal(false);
+        }
+    };
+
+    const handleDeleteCancel = () => {
+        setShowDeleteModal(false);
+    };
+
     return (
-        <Grid item xs={12} sm={6} md={4} key={product.id}>
+        <Grid item xs={12} sm={6} md={4} key={product?.id}>
             <Card sx={{ boxShadow: 3, borderRadius: 2, bgcolor: "background.default" }}>
                 <Box sx={{ position: "relative" }}>
                     <ImageSlider
-                        images={product?.images?.map(image => image.image_path)}
+                        images={product?.images?.map(image => image?.image_path)}
                         height={200}
                         width="100%"
                     />
@@ -25,11 +58,45 @@ const ProductCard = ({ product, variant }) => {
                             zIndex: 10,
                         }}
                     />
+                    <DeleteIcon
+                        onClick={handleDeleteClick}
+                        sx={{
+                            position: "absolute",
+                            top: 8,
+                            right: 28,
+                            cursor: "pointer",
+                            zIndex: 10,
+                            color: "primary.main"
+                        }}
+                    />
+                    <EditIcon
+                        onClick={() => router.push(`/admin/products/add?id=${product?.id}`)}
+                        sx={{
+                            position: "absolute",
+                            top: 8,
+                            right: 52,
+                            cursor: "pointer",
+                            zIndex: 10,
+                            color: "primary.main"
+                        }}
+                    />
                 </Box>
                 <CardContent>
                     <UiCardContent product={product} variant={variant} />
                 </CardContent>
             </Card>
+
+            {/* Delete Confirmation Modal */}
+            <ConfirmationModalWrapper
+                open={showDeleteModal}
+                onClose={handleDeleteCancel}
+                callBack={handleDeleteConfirm}
+                title="Delete Product"
+                message="Are you sure you want to delete this product? This action cannot be undone."
+                confirmText="Delete"
+                cancelText="Cancel"
+                confirmColor="error"
+            />
         </Grid>
     )
 }
