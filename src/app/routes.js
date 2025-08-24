@@ -18,12 +18,12 @@ import {
 let sideBarRoutes = {
   admin: [
     {
-      id: 0,
-      title: 'Products',
-      href: '/admin/products',
+      id: 2,
+      title: 'Dashboard',
+      href: '/admin/dashboard/',
       icon: {
-        filled: <InventoryIcon />,
-        outline: <Inventory2OutlinedIcon />,
+        filled: <PaidIcon />,
+        outline: <PeopleOutlineIcon />,
       },
     },
     {
@@ -45,18 +45,18 @@ let sideBarRoutes = {
       },
     },
     {
-      id: 2,
-      title: 'Tracking',
-      href: '/admin/tracking/',
+      id: 0,
+      title: 'Products',
+      href: '/admin/products',
       icon: {
-        filled: <PaidIcon />,
-        outline: <PeopleOutlineIcon />,
+        filled: <InventoryIcon />,
+        outline: <Inventory2OutlinedIcon />,
       },
     },
     {
       id: 2,
-      title: 'Dashboard',
-      href: '/admin/dashboard/',
+      title: 'Tracking',
+      href: '/admin/tracking/',
       icon: {
         filled: <PaidIcon />,
         outline: <PeopleOutlineIcon />,
