@@ -138,7 +138,7 @@ const AddProduct = () => {
 
         try {
             await ApiManager({
-                path: `products/${productId}`,
+                path: productId ? `products/${productId}` : `products`,
                 method: productId ? 'put' : 'post',
                 params: payload
             })

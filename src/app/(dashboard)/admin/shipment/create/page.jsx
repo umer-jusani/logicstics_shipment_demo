@@ -80,7 +80,7 @@ const CreateShipments = () => {
   // total
   const allSelected = selOrders.length === data.data.length
   const selectedOrdersTotal = selOrders.reduce(
-    (acc, order) => acc + parseFloat(order.variant?.price || 0),
+    (acc, order) => acc + parseFloat(order.variant?.price * order?.product_quantity || 0),
     0
   )
 
