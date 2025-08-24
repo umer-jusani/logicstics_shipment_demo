@@ -81,10 +81,17 @@ const OrderDetailsAccordion = () => {
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <Typography fontWeight="medium">Quantity:</Typography>
+                <Typography fontWeight="medium">Total Price:</Typography>
               </Grid>
               <Grid item xs={12} sm={6}>
-                <Typography>{order?.product_quantity}</Typography>
+                <Typography>{order?.total_price}</Typography>
+              </Grid>
+
+              <Grid item xs={12} sm={6}>
+                <Typography fontWeight="medium">No of Products:</Typography>
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <Typography>{order?.order_items?.length}</Typography>
               </Grid>
 
               <Grid item xs={12} sm={6}>
@@ -170,62 +177,7 @@ const OrderDetailsAccordion = () => {
           </AccordionDetails>
         </Accordion>
 
-        {/* Product Info Accordion */}
-        <Accordion defaultExpanded>
-          <AccordionSummary
-            expandIcon={<ExpandMoreIcon sx={{ color: 'white' }} />}
-            sx={{
-              backgroundColor: 'primary.main',
-              color: 'white',
-              '& .MuiTypography-root': {
-                color: 'white',
-                fontWeight: 'bold',
-              },
-            }}
-          >
-            <Typography variant="h6">Product Info</Typography>
-          </AccordionSummary>
-          <AccordionDetails sx={{ backgroundColor: 'background.default' }}>
-            <Grid container spacing={1}>
-              <Grid item xs={12} sm={6}>
-                <Typography fontWeight="medium">Name:</Typography>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Typography>{order?.product?.name}</Typography>
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <Typography fontWeight="medium">Category:</Typography>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Typography>{order?.product?.category}</Typography>
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <Typography fontWeight="medium">Description:</Typography>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Typography>{order?.product?.description}</Typography>
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <Typography fontWeight="medium">Price:</Typography>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Typography>${order?.product?.price}</Typography>
-              </Grid>
-
-              <Grid item xs={12} sm={6}>
-                <Typography fontWeight="medium">Total:</Typography>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Typography>
-                  ${Number(order?.product?.price) * order?.product_quantity}
-                </Typography>
-              </Grid>
-            </Grid>
-          </AccordionDetails>
-        </Accordion>
+        {/* Order Items Accordion */}
       </Box>
     </Stack>
   )

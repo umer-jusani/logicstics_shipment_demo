@@ -13,11 +13,7 @@ export async function middleware(request) {
   if (pathname?.includes('/admin') && !token) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
-
-  // if (pathname === '/admin') {
-  //   return NextResponse.redirect(new URL('/admin/orders', request.url))
-  // }
-
+ 
   if (pathname === '/') {
     return NextResponse.redirect(new URL('/admin/orders', request.url))
   }

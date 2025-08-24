@@ -40,7 +40,7 @@ axiosInstance.interceptors.response.use(
         if (error.response?.status === 401) {
             // Handle unauthorized access
             console.error('Unauthorized access - redirect to login');
-            // window.location.href = '/login'; // Uncomment if needed
+            window.location.href = '/login'; // Uncomment if needed
         }
         return Promise.reject(error);
     }
