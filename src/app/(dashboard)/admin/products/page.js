@@ -1,6 +1,9 @@
 "use client";
+import { SearchIcon } from '@/assests';
 import ProductCard from '@/shared/components/product-card/ProductCard';
-import { FLOW_SPACER, productsData } from '@/shared/constant/constant'
+import { BrandOptions, FLOW_SPACER, productsData } from '@/shared/constant/constant'
+import InputField from '@/shared/form-control/InputField';
+import SelectBox from '@/shared/form-control/select-box';
 import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button';
 import { Grid, Stack, Typography, CircularProgress } from '@mui/material'
@@ -22,19 +25,25 @@ const ProductPage = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
     const [totalItems, setTotalItems] = useState(0);
-    
+    const [brandOptions] = useState([{ label: "All", value: "all" }, ...BrandOptions]);
+    //filters
+    const [filters, setFilters] = useState({
+        brand: "",
+        search: "",
+    });
+
     async function getData(page = 1, append = false) {
+        setLoading(true)
         try {
-            if (page === 1) {
-                setLoading(true)
-            }
-            
+
             const { data: responsedata } = await ApiManager({
                 path: `/products`,
                 method: 'get',
                 params: {
                     per_page: 30,
                     page: page,
+                    ...filters,
+                    brand: filters.brand === "all" ? "" : filters.brand,
                 },
             })
 
@@ -43,7 +52,7 @@ const ProductPage = () => {
             } else {
                 setData(responsedata.data)
             }
-            
+
             setCurrentPage(responsedata.current_page)
             setTotalPages(responsedata.last_page)
             setTotalItems(responsedata.total)
@@ -64,10 +73,10 @@ const ProductPage = () => {
 
     useEffect(() => {
         getData(1, false)
-    }, [])
+    }, [filters.brand])
 
     return (
-        <Stack rowGap={FLOW_SPACER} direction={"column"} justifyContent={'space-between'}>
+        <Stack rowGap={{ md: 6, xs: 2 }} direction={"column"} justifyContent={'space-between'}>
             {/* Heading */}
             <Stack
                 direction={{ xs: 'column', sm: 'row' }}
@@ -81,11 +90,31 @@ const ProductPage = () => {
                 >
                     My Products ({totalItems})
                 </Typography>
+
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                    <SelectBox
+                        // initValue={""}
+                        size="small"
+                        label={"Brand"}
+                        items={brandOptions}
+                        handleChange={(e) => setFilters(prev => ({ ...prev, brand: e.target.value }))}
+                        minWidth="240px"
+                    />
+
+                    <InputField
+                        name="search"
+                        label="Search"
+                        size="small"
+                        icon={<SearchIcon color='primary' sx={{ cursor: 'pointer' }} onClick={() => getData()} />}
+                        sx={{ backgroundColor: 'white', width: "min(240px, 100%)", }}
+                        onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
+                    />
+
+
                     <UIButton
                         // startIcon={<AddIcon />}
                         callback={() => router.push('/admin/products/add')}
-                        sx={{ px: 4 }}
+                        sx={{ px: 6 }}
                     >
                         Add Product
                     </UIButton>
@@ -107,9 +136,9 @@ const ProductPage = () => {
                         </Stack>
                     }
                     endMessage={
-                        <Typography 
-                            variant="body1" 
-                            textAlign="center" 
+                        <Typography
+                            variant="body1"
+                            textAlign="center"
                             sx={{ py: 4, color: 'text.secondary' }}
                         >
                             No more products to load.

@@ -232,24 +232,8 @@ const OrderDetailsAccordion = () => {
           alignItems={'center'}
         >
           <Typography variant="h5" fontWeight="bold">
-           Order Items
+            Order Items
           </Typography>
-          {/* <SelectBox
-              initValue={""}
-              label={'Brands'}
-              size="small"
-              items={BrandOptions}
-              handleChange={(e) => setFilters(prev => ({ ...prev, brand: e.target.value }))}
-              minWidth="240px"
-            />
-            <SelectBox
-              initValue={""}
-              label={'Status'}
-              size="small"
-              items={orderStatus}
-              handleChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-              minWidth="240px"
-            /> */}
         </Stack>
 
         <Stack data-role="content">
