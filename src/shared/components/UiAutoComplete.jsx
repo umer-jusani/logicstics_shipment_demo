@@ -234,7 +234,7 @@ export default function UiAutoComplete({
                 <ListItemButton onClick={() => handleVariantSelect(variant)}>
                   <ListItemText
                     primary={variant.name}
-                    secondary={`Price: $${variant.price}`}
+                    secondary={`Price: Rs: ${variant.price}`}
                   />
                 </ListItemButton>
               </ListItem>

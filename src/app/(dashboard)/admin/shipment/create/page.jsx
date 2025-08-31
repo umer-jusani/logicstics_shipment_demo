@@ -1,7 +1,6 @@
 'use client'
-import { RemoveRedEyeIcon } from '@/assests'
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
-import { BrandOptions, FLOW_SPACER, status } from '@/shared/constant/constant'
+import { BrandOptions, FLOW_SPACER } from '@/shared/constant/constant'
 import { useToast } from '@/shared/context/ToastContext'
 import UIDatePicker from '@/shared/form-control/DatePicker'
 import InputField from '@/shared/form-control/InputField'
@@ -15,10 +14,9 @@ import {
   Checkbox,
   Chip,
   Grid2,
-  IconButton,
   Stack,
   TableCell,
-  Typography,
+  Typography
 } from '@mui/material'
 import dayjs from 'dayjs'
 import Image from 'next/image'
@@ -76,7 +74,15 @@ const CreateShipments = () => {
   const editItemId = itemParam ? JSON.parse(decodeURIComponent(itemParam)) : null
   const [editItem, setEditItem] = useState(null)
   // form
-  const { control, handleSubmit, reset, watch } = useForm()
+  const { control, handleSubmit, reset, watch } = useForm({
+    defaultValues: {
+      brand: BrandOptions[1].value,
+      shipment_quantity: null,
+      price: null,
+      arriving_time_date: null,
+      shipment_description: null,
+    }
+  })
   // total
   const allSelected = selOrders.length === data.data.length
   const selectedOrdersTotal = selOrders.reduce(
@@ -98,6 +104,10 @@ const CreateShipments = () => {
         },
       })
       dispatch({ type: 'SET_DATA', payload: editItem && editItem?.brand === watch('brand') ? { ...responsedata?.data, data: [...responsedata?.data, ...editItem?.orders] } : responsedata?.data })
+      dispatch({ type: 'SET_ORDERS', payload: [] });
+      setEditItem(null);
+
+
     } catch (error) {
       console.log(error)
     } finally {
@@ -292,6 +302,7 @@ const CreateShipments = () => {
         </Grid2>
         <Grid2 item size={6}>
           <UIDatePicker
+            disablePast={false}
             label={'Arriving Time'}
             control={control}
             name="arriving_time_date"

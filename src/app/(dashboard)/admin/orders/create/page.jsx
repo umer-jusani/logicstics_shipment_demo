@@ -30,7 +30,9 @@ const CreateOrders = () => {
 
   // Modal state management
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [modalData, setModalData] = useState(null)
+  const [modalData, setModalData] = useState(null);
+
+  console.log(selectedProducts, 'selectedProducts')
 
   // Modal management functions
   const openModal = (data = null) => {
@@ -49,6 +51,10 @@ const CreateOrders = () => {
   const handleModalSubmit = ({ product_quantity }) => {
     if (!product_quantity) {
       showToast('Please enter product quantity', 'error')
+      return
+    }
+    if (selectedProducts.some(product => product.id === modalData.id)) {
+      showToast('Product already added', 'error')
       return
     }
     setSelectedProducts((prev) => [...prev, { ...modalData, product_quantity }])
@@ -266,6 +272,7 @@ const CreateOrders = () => {
         <Grid2 item size={6}>
           <UIDatePicker
             control={control}
+            disablePast={false}
             name="delivery_time"
             label={'Delivery Time'}
           />
@@ -310,7 +317,9 @@ const CreateOrders = () => {
                 }
               }}
               onDelete={() => {
+                console.log(product, 'product')
                 setSelectedProducts((prev) => prev.filter((p) => p.id !== product.id))
+                setTotalPrice(prev => prev - Number(product.product_quantity) * Number(product.selected_variant?.price))
               }}
             />
           ))}

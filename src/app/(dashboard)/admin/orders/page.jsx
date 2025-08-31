@@ -26,7 +26,6 @@ const transactionsThLabels = [
   'Phone Number',
   'email',
   'Status',
-  'Product Name',
   'Product Price',
   'Action',
 ]
@@ -138,9 +137,7 @@ const TendersPage = () => {
           }}
         />
       </TableCell>
-      <TableCell size="small">
-        <Typography>{item?.product?.name}ss</Typography>
-      </TableCell>
+
       <TableCell size="small">
         <Typography>{item?.total_price}</Typography>
       </TableCell>
@@ -275,4 +272,3 @@ const TendersPage = () => {
 export default TendersPage
 
 
- 

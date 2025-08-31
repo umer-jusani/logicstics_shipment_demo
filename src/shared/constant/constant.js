@@ -21,8 +21,16 @@ export const BrandOptions = [
     value: 'Shein',
   },
   {
-    label: 'Shahzaib Saeed',
-    value: 'shahzaib_saeed',
+    label: 'Cider',
+    value: 'cider',
+  },
+  {
+    label: 'Bershka',
+    value: 'bershka',
+  },
+  {
+    label: 'H&M',
+    value: 'h&m',
   },
 ]
 
