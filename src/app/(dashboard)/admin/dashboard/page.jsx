@@ -3,11 +3,11 @@ import UIDatePicker from '@/shared/form-control/DatePicker'
 import ApiManager from '@/shared/hoc/useApiManager'
 import {
   ShoppingCart as OrdersIcon,
-  AccountBalance as ProfitIcon,
   LocalShipping as ShipmentIcon,
-  TrendingDown as TrendingDownIcon,
-  TrendingUp as TrendingUpIcon,
-} from '@mui/icons-material'
+  CurrencyRupee as PKRIcon,
+  TrendingUp as ProfitIcon,
+} from '@mui/icons-material';
+
 import { Box, Card, CardContent, Grid, Stack, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import {
@@ -206,8 +206,8 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Shipments"
             value={dashboardData.totalShipments}
-            icon={<ShipmentIcon sx={{ fontSize: 28 }} />}
-            color="#1976d2"
+            icon={<ShipmentIcon sx={{ fontSize: 28 }} />} // 🚚 Shipments
+            color="#1976d2" // Blue (movement, logistics)
             subtitle="Active"
             isLoading={dashboardData.loading}
             dateRange={dateRange}
@@ -219,8 +219,8 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Orders"
             value={dashboardData.totalOrders}
-            icon={<OrdersIcon sx={{ fontSize: 28 }} />}
-            color="#2e7d32"
+            icon={<OrdersIcon sx={{ fontSize: 28 }} />} // 🛒 Orders
+            color="#6a1b9a" // Purple (transactions, retail)
             subtitle="All Time"
             isLoading={dashboardData.loading}
             dateRange={dateRange}
@@ -232,8 +232,8 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Order Amount"
             value={dashboardData.totalOrderAmount}
-            icon={<TrendingUpIcon sx={{ fontSize: 28 }} />}
-            color="#ff9800"
+            icon={<span style={{ fontSize: 28 }}>₨</span>}
+            color="#2e7d32" // Green (income, growth)
             subtitle="Revenue"
             isLoading={dashboardData.loading}
             isCurrency={true}
@@ -246,8 +246,8 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Shipment Amount"
             value={dashboardData.totalShipmentAmount}
-            icon={<TrendingDownIcon sx={{ fontSize: 28 }} />}
-            color="#f44336"
+            icon={<span style={{ fontSize: 28 }}>₨</span>}
+            color="#ef6c00" // Orange (cost, caution)
             subtitle="Cost"
             isLoading={dashboardData.loading}
             isCurrency={true}
@@ -260,8 +260,8 @@ const DashboardPage = () => {
           <DashboardCard
             title="Gross Profit"
             value={dashboardData.grossProfit}
-            icon={<ProfitIcon sx={{ fontSize: 28 }} />}
-            color="#9c27b0"
+            icon={<ProfitIcon sx={{ fontSize: 28 }} />} // 📈 Profit trend
+            color="#388e3c" // Bright green (success, profit)
             subtitle="Net Profit"
             isLoading={dashboardData.loading}
             isCurrency={true}
