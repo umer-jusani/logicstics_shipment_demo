@@ -30,6 +30,7 @@ const transactionsThLabels = [
   'Select',
   'Image',
   'Order Id',
+  "Product Quantity",
   'Variant Id',
   'Brand',
   'Product Name',
@@ -178,6 +179,9 @@ const CreateShipments = () => {
       </TableCell>
       <TableCell>
         <Typography>{item?.order_id}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.product_quantity}</Typography>
       </TableCell>
       <TableCell>
         <Typography>{item?.variant_id}</Typography>
