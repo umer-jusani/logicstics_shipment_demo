@@ -3,14 +3,22 @@ import UIDatePicker from '@/shared/form-control/DatePicker'
 import ApiManager from '@/shared/hoc/useApiManager'
 import {
   ShoppingCart as OrdersIcon,
+  AccountBalance as ProfitIcon,
   LocalShipping as ShipmentIcon,
   TrendingDown as TrendingDownIcon,
   TrendingUp as TrendingUpIcon,
-  AccountBalance as ProfitIcon,
 } from '@mui/icons-material'
 import { Box, Card, CardContent, Grid, Stack, Typography } from '@mui/material'
-import dayjs from 'dayjs'
 import { useEffect, useState } from 'react'
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts'
 
 const DashboardCard = ({
   title,
@@ -148,6 +156,25 @@ const DashboardPage = () => {
     setDateRange(newDateRange)
   }
 
+  // Create chart data
+  const chartData = [
+    {
+      name: 'Orders Price',
+      value: parseFloat(dashboardData.totalOrderAmount) || 0,
+      color: '#4CAF50',
+    },
+    {
+      name: 'Shipments Price',
+      value: parseFloat(dashboardData.totalShipmentAmount) || 0,
+      color: '#FF5722',
+    },
+    {
+      name: 'Gross Profit',
+      value: parseFloat(dashboardData.grossProfit) || 0,
+      color: '#2196F3',
+    },
+  ]
+
   return (
     <Box sx={{ p: 2 }}>
       {/* Global Date Filter */}
@@ -240,6 +267,57 @@ const DashboardPage = () => {
           />
         </Grid>
       </Grid>
+
+      {/* Chart Section */}
+      <Box sx={{ mt: 5 }}>
+        <Typography variant="h4" fontWeight="bold" sx={{ mb: 3 }}>
+          Dashboard Stats Chart
+        </Typography>
+        <Box sx={{ width: '100%', height: 400 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              margin={{
+                top: 20,
+                right: 30,
+                left: 20,
+                bottom: 5,
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis 
+                dataKey="name" 
+                tick={{ fontSize: 12 }}
+                angle={-45}
+                textAnchor="end"
+                height={80}
+              />
+              <YAxis 
+                tick={{ fontSize: 12 }}
+                tickFormatter={(value) => value.toLocaleString()}
+              />
+              <Tooltip 
+                formatter={(value, name) => [
+                  `Rs ${value.toLocaleString()}`,
+                  name
+                ]}
+                labelStyle={{ color: '#333' }}
+                contentStyle={{
+                  backgroundColor: '#fff',
+                  border: '1px solid #ccc',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                }}
+              />
+              <Bar 
+                dataKey="value" 
+                fill={(entry) => entry.color}
+                radius={[4, 4, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </Box>
+      </Box>
     </Box>
   )
 }
