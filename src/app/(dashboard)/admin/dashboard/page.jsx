@@ -6,6 +6,7 @@ import {
   LocalShipping as ShipmentIcon,
   TrendingDown as TrendingDownIcon,
   TrendingUp as TrendingUpIcon,
+  AccountBalance as ProfitIcon,
 } from '@mui/icons-material'
 import { Box, Card, CardContent, Grid, Stack, Typography } from '@mui/material'
 import dayjs from 'dayjs'
@@ -93,6 +94,7 @@ const DashboardPage = () => {
     totalOrders: 0,
     totalOrderAmount: 0,
     totalShipmentAmount: 0,
+    grossProfit: 0,
     loading: true,
   })
 
@@ -117,13 +119,15 @@ const DashboardPage = () => {
         },
       })
 
-      console.log(data, 'data')
+      const orderAmount = data?.orders_price || 0
+      const shipmentAmount = data?.shipments_price || 0
 
       setDashboardData({
         totalShipments: data?.shipments_count || 0,
         totalOrders: data?.orders_count || 0,
-        totalOrderAmount: data?.orders_price || 0,
-        totalShipmentAmount: data?.shipments_price || 0,
+        totalOrderAmount: orderAmount,
+        totalShipmentAmount: shipmentAmount,
+        grossProfit: data?.gross_profit,
         loading: false,
       })
     } catch (error) {
@@ -216,6 +220,20 @@ const DashboardPage = () => {
             icon={<TrendingDownIcon sx={{ fontSize: 28 }} />}
             color="#f44336"
             subtitle="Cost"
+            isLoading={dashboardData.loading}
+            isCurrency={true}
+            dateRange={dateRange}
+          />
+        </Grid>
+
+        {/* Gross Profit Card */}
+        <Grid item xs={12} sm={6} md={3}>
+          <DashboardCard
+            title="Gross Profit"
+            value={dashboardData.grossProfit}
+            icon={<ProfitIcon sx={{ fontSize: 28 }} />}
+            color="#9c27b0"
+            subtitle="Net Profit"
             isLoading={dashboardData.loading}
             isCurrency={true}
             dateRange={dateRange}

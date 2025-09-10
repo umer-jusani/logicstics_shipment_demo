@@ -295,7 +295,7 @@ const CreateOrders = () => {
         <Stack direction="row" gap={2} mt={2} flexWrap="wrap">
           {selectedProducts?.map((product) => (
             <Chip
-              label={`${product?.name || product?.product?.name} - ${product?.brand || product?.product?.brand}`}
+              label={`${product?.name || product?.product?.name} - ${product?.brand || product?.product?.brand} (${product?.quantity || product?.product?.quantity})`}
               size="medium"
               color="primary"
               variant=""
