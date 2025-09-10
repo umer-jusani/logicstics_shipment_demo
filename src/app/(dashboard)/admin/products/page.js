@@ -1,12 +1,11 @@
 "use client";
 import ProductCard from '@/shared/components/product-card/ProductCard';
-import { FLOW_SPACER, productsData } from '@/shared/constant/constant'
-import ApiManager from '@/shared/hoc/useApiManager'
+import { FLOW_SPACER } from '@/shared/constant/constant';
+import ApiManager from '@/shared/hoc/useApiManager';
 import UIButton from '@/shared/pure-components/button/button';
-import { Grid, Stack, Typography, CircularProgress } from '@mui/material'
-import axios from 'axios';
+import { CircularProgress, Grid, Stack, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
 

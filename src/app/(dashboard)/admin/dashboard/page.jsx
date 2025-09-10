@@ -306,7 +306,7 @@ const DashboardPage = () => {
                 labelStyle={{ color: '#333' }}
                 contentStyle={{
                   backgroundColor: '#fff',
-                  color: '#000',
+                  color: '#fff',
                   border: '1px solid #ccc',
                   borderRadius: '8px',
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
