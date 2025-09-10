@@ -161,17 +161,17 @@ const DashboardPage = () => {
     {
       name: 'Orders Price',
       value: parseFloat(dashboardData.totalOrderAmount) || 0,
-      color: '#4CAF50',
+      color: '#fb6f92',
     },
     {
       name: 'Shipments Price',
       value: parseFloat(dashboardData.totalShipmentAmount) || 0,
-      color: '#FF5722',
+      color: '#fb6f92',
     },
     {
       name: 'Gross Profit',
       value: parseFloat(dashboardData.grossProfit) || 0,
-      color: '#2196F3',
+      color: '#fb6f92',
     },
   ]
 
@@ -182,6 +182,7 @@ const DashboardPage = () => {
         <Grid item xs={12} sm={4}>
           <UIDatePicker
             label="From Date"
+            disablePast={false}
             onChange={(value) => handleDateChange('fromDate', value)}
             // maxDate={dateRange.toDate}
             control={null}
@@ -190,6 +191,7 @@ const DashboardPage = () => {
         <Grid item xs={12} sm={4}>
           <UIDatePicker
             label="To Date"
+            disablePast={false}
             onChange={(value) => handleDateChange('toDate', value)}
             // minDate={dateRange.fromDate}
             control={null}
@@ -285,35 +287,32 @@ const DashboardPage = () => {
               }}
             >
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis 
-                dataKey="name" 
+              <XAxis
+                dataKey="name"
                 tick={{ fontSize: 12 }}
                 angle={-45}
                 textAnchor="end"
                 height={80}
               />
-              <YAxis 
+              <YAxis
                 tick={{ fontSize: 12 }}
                 tickFormatter={(value) => value.toLocaleString()}
               />
-              <Tooltip 
+              <Tooltip
                 formatter={(value, name) => [
                   `Rs ${value.toLocaleString()}`,
-                  name
+                  name,
                 ]}
                 labelStyle={{ color: '#333' }}
                 contentStyle={{
                   backgroundColor: '#fff',
+                  color: '#000',
                   border: '1px solid #ccc',
                   borderRadius: '8px',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                 }}
               />
-              <Bar 
-                dataKey="value" 
-                fill={(entry) => entry.color}
-                radius={[4, 4, 0, 0]}
-              />
+              <Bar dataKey="value" fill="#fb6f92" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </Box>
