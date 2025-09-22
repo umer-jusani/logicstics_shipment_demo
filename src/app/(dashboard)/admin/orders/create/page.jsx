@@ -53,7 +53,7 @@ const CreateOrders = () => {
     setTotalPrice(
       (prev) =>
         prev +
-        Number(product_quantity) * Number(modalData?.selected_variant?.price)
+        Number(product_quantity) * Number(modalData?.selected_variant?.selling_price || 0)
     )
   }
 

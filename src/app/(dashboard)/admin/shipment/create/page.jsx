@@ -36,6 +36,7 @@ const transactionsThLabels = [
   'Product Name',
   'Variant',
   'Variant Price',
+  'Selling Price',
 ]
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } }
@@ -198,6 +199,9 @@ const CreateShipments = () => {
       <TableCell>
         <Typography>{item?.variant?.price}</Typography>
       </TableCell>
+      <TableCell>
+        <Typography>{item?.variant?.selling_price || 0}</Typography>
+      </TableCell>
     </StyledTableRow>
   )
 
@@ -289,6 +293,16 @@ const CreateShipments = () => {
             control={control}
             name={'price'}
             label="Shipment Cost"
+            size="small"
+            type="number"
+            sx={{ backgroundColor: 'white' }}
+          />
+        </Grid2>
+        <Grid2 item size={6}>
+          <InputField
+            control={control}
+            name={'transport_fee'}
+            label="Transport Fee"
             size="small"
             type="number"
             sx={{ backgroundColor: 'white' }}
