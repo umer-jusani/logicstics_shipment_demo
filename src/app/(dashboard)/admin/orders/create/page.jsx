@@ -197,8 +197,8 @@ const CreateOrders = () => {
         <Grid2 item size={12}>
           <UiAutoComplete
             url="/products"
-            name="product_name"
-            control={control}
+            // name="product_name"
+            // control={control}
             label="Product Name"
             onChange={(e) => {
               openModal(e)

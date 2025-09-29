@@ -63,10 +63,10 @@ const AddVariants = ({
   const renderRow = (item, index) => (
     <StyledTableRow key={index}>
       <TableCell size="small">
-        <Typography>{item?.price}</Typography>
+        <Typography>{item?.product_cost}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.selling_price}</Typography>
+        <Typography>{item?.product_price}</Typography>
       </TableCell>
       <TableCell
         size="small"
@@ -121,9 +121,9 @@ const AddVariants = ({
             </Grid2>
             <Grid2 item size={12}>
               <InputField
-                name="selling_price"
+                name="product_price"
                 control={variantControl}
-                label="Selling Price"
+                label="Product Price"
                 size="small"
                 sx={{ backgroundColor: 'white' }}
               />
@@ -138,9 +138,9 @@ const AddVariants = ({
                         </Grid2> */}
             <Grid2 item size={12}>
               <InputField
-                name="price"
+                name="product_cost"
                 control={variantControl}
-                label="Product Price"
+                label="Product Cost"
                 size="small"
                 sx={{ backgroundColor: 'white' }}
               />
