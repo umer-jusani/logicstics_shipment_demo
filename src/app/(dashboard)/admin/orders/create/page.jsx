@@ -1,10 +1,7 @@
 'use client'
 
 import UiAutoComplete from '@/shared/components/UiAutoComplete'
-import {
-  FLOW_SPACER,
-  orderStatus
-} from '@/shared/constant/constant'
+import { FLOW_SPACER, orderStatus } from '@/shared/constant/constant'
 import { useToast } from '@/shared/context/ToastContext'
 import UIDatePicker from '@/shared/form-control/DatePicker'
 import InputField from '@/shared/form-control/InputField'
@@ -25,8 +22,8 @@ const CreateOrders = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const id = searchParams && searchParams?.get('id')
-  const [selectedProducts, setSelectedProducts] = useState([]);
-  const [total_price, setTotalPrice] = useState(0);
+  const [selectedProducts, setSelectedProducts] = useState([])
+  const [total_price, setTotalPrice] = useState(0)
 
   // Modal state management
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -53,14 +50,26 @@ const CreateOrders = () => {
       showToast('Please enter product quantity', 'error')
       return
     }
-    if (selectedProducts.some(product => product.id === modalData.id)) {
-      showToast('Product already added', 'error')
-      return
-    }
-    setSelectedProducts((prev) => [...prev, { ...modalData, product_quantity }])
+  
+    const qty = Number(product_quantity)
+    const price = Number(modalData?.selected_variant?.product_price || 0)
+    const newProduct = { ...modalData, product_quantity: qty }
+  
+    setSelectedProducts((prev) => {
+      const updated = [...prev, newProduct]
+      const newTotal = updated.reduce(
+        (sum, prod) =>
+          sum +
+          Number(prod?.product_quantity) *
+            Number(prod?.selected_variant?.product_price || 0),
+        0
+      )
+      setTotalPrice(newTotal)
+      return updated
+    })
+  
     closeModal(true)
-    setTotalPrice(prev => prev + Number(product_quantity) * Number(modalData?.selected_variant?.price))
-  }
+  }  
 
   // This will be logged on the server during the initial render
   // and on the client on subsequent navigations.
@@ -78,7 +87,6 @@ const CreateOrders = () => {
     formState: { errors: modalErrors },
   } = useForm()
 
-
   const getSingleOrder = async () => {
     try {
       const { data: responsedata } = await ApiManager({
@@ -92,7 +100,9 @@ const CreateOrders = () => {
         customer_payment_method: responsedata?.customer?.payment_method,
         customer_phone_number: responsedata?.customer?.phone_number,
         customer_email: responsedata?.customer?.email,
-        delivery_time: responsedata?.delivery_time ? dayjs(responsedata.delivery_time) : null,
+        delivery_time: responsedata?.delivery_time
+          ? dayjs(responsedata.delivery_time)
+          : null,
         status: responsedata?.status,
       })
       setSelectedProducts(responsedata?.order_items || [])
@@ -105,7 +115,7 @@ const CreateOrders = () => {
   useEffect(() => {
     if (!id) return
     getSingleOrder()
-  }, [id]);
+  }, [id])
 
   async function handleCreateOrder(data) {
     if (selectedProducts.length === 0) {
@@ -120,7 +130,17 @@ const CreateOrders = () => {
       const { data: responsedata } = await ApiManager({
         path,
         method,
-        params: { ...data, total_price: total_price, products: selectedProducts.map(product => ({ id: product?.id, quantity: product?.product_quantity, variant_id: product?.selected_variant ? product?.selected_variant?.id : product?.product?.id })) },
+        params: {
+          ...data,
+          total_price: total_price,
+          products: selectedProducts.map((product) => ({
+            id: product?.id,
+            quantity: product?.product_quantity,
+            variant_id: product?.selected_variant
+              ? product?.selected_variant?.id
+              : product?.product?.id,
+          })),
+        },
       })
 
       showToast(
@@ -191,8 +211,8 @@ const CreateOrders = () => {
         <Grid2 item size={12}>
           <UiAutoComplete
             url="/products"
-            name="product_name"
-            control={control}
+            // name="product_name"
+            // control={control}
             label="Product Name"
             onChange={(e) => {
               openModal(e)
@@ -302,29 +322,39 @@ const CreateOrders = () => {
         <Stack direction="row" gap={2} mt={2} flexWrap="wrap">
           {selectedProducts?.map((product) => (
             <Chip
-              label={`${product?.name || product?.product?.name} - ${product?.brand || product?.product?.brand}`}
+              label={`${product?.name || product?.product?.name} - ${
+                product?.brand || product?.product?.brand
+              } (${product?.product_quantity})`}
               size="medium"
               color="primary"
               variant=""
               sx={{
                 color: 'white',
                 textTransform: 'capitalize',
-                "& .MuiChip-deleteIcon": {
+                '& .MuiChip-deleteIcon': {
                   color: 'white !important',
                 },
-                "& .MuiChip-deleteIcon:hover": {
+                '& .MuiChip-deleteIcon:hover': {
                   color: 'white !important',
-                }
+                },
               }}
               onDelete={() => {
-                console.log(product, 'product')
-                setSelectedProducts((prev) => prev.filter((p) => p.id !== product.id))
-                setTotalPrice(prev => prev - Number(product.product_quantity) * Number(product.selected_variant?.price))
+                setSelectedProducts((prev) => {
+                  const updated = prev.filter((p) => p.id !== product.id)
+                  const newTotal = updated.reduce(
+                    (sum, prod) =>
+                      sum +
+                      Number(prod?.product_quantity) *
+                        Number(prod?.selected_variant?.product_price || 0),
+                    0
+                  )
+                  setTotalPrice(newTotal)
+                  return updated
+                })
               }}
             />
           ))}
         </Stack>
-
       </Stack>
 
       {/* Modal Wrapper */}
@@ -350,9 +380,7 @@ const CreateOrders = () => {
               sx={{ backgroundColor: 'white' }}
             />
           </Grid2>
-          <UIButton type="submit">
-            Add
-          </UIButton>
+          <UIButton type="submit">Add</UIButton>
         </Grid2>
       </ModalWrapper>
     </Stack>

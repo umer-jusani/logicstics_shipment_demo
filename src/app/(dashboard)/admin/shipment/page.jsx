@@ -16,7 +16,7 @@ import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/Confir
 const transactionsThLabels = [
   "Shipment Id",
   'Brand',
-  'Shipment Price',
+  'Shipment Charges',
   'Shipment Description',
   'Total Price Variant',
   'Shipment Quantity',
@@ -106,7 +106,7 @@ const TendersPage = () => {
         <Typography>{item.brand}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.price}</Typography>
+        <Typography>{item?.shipment_charges}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>{item?.shipment_description?.slice(0, 40)}...</Typography>

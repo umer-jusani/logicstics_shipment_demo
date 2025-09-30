@@ -28,11 +28,13 @@ const transactionsThLabels = [
   'Select',
   'Image',
   'Order Id',
+  "Product Quantity",
   'Variant Id',
   'Brand',
   'Product Name',
   'Variant',
-  'Variant Price',
+  'Product Price',
+  'Product Cost',
 ]
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } }
@@ -86,9 +88,11 @@ const CreateShipments = () => {
   // total
   const allSelected = selOrders.length === data.data.length
   const selectedOrdersTotal = selOrders.reduce(
-    (acc, order) => acc + parseFloat(order.variant?.price * order?.product_quantity || 0),
+    (acc, order) => acc + parseFloat((order.variant?.product_cost || 0) * order?.product_quantity || 0),
     0
   )
+
+  console.log(editItem, 'editItem')
 
   async function getOrderData() {
     dispatch({ type: 'SET_LOADING', payload: true });
@@ -103,11 +107,19 @@ const CreateShipments = () => {
           // status: 'Pending',
         },
       })
-      dispatch({ type: 'SET_DATA', payload: editItem && editItem?.brand === watch('brand') ? { ...responsedata?.data, data: [...responsedata?.data, ...editItem?.orders] } : responsedata?.data })
-      dispatch({ type: 'SET_ORDERS', payload: [] });
-      setEditItem(null);
-
-
+      console.log(editItem?.order_items, 'reseditItem?.order_itemsponsedata')
+      dispatch({ 
+        type: 'SET_DATA', 
+        payload: editItem && editItem?.brand === watch('brand') 
+          ? { 
+              ...responsedata?.data, 
+              data: [
+                ...(responsedata?.data?.data || []), 
+                ...(editItem?.order_items || [])
+              ]
+            } 
+          : responsedata?.data 
+      })
     } catch (error) {
       console.log(error)
     } finally {
@@ -126,16 +138,16 @@ const CreateShipments = () => {
 
       reset({
         brand: responsedata?.brand,
-        product_quantity: responsedata?.product_quantity,
-        price: responsedata?.price,
-        product_name: responsedata?.product_name,
+        shipment_charges: responsedata?.shipment_charges,
         arriving_time_date: responsedata?.arriving_time_date
           ? dayjs(responsedata.arriving_time_date)
           : null,
-        product_description: responsedata?.product_description,
+        shipment_description: responsedata?.shipment_description,
       })
 
-      dispatch({ type: 'SET_ORDERS', payload: responsedata?.orders || [] });
+      console.log(responsedata?.order_items, 'responsedata')
+
+      dispatch({ type: 'SET_ORDERS', payload: responsedata?.order_items || [] });
 
     } catch (error) {
       console.log(error)
@@ -152,9 +164,8 @@ const CreateShipments = () => {
 
     return () => {
       if (!editItem?.brand) return;
-      if (watch('brand') && (editItem?.brand == watch('brand'))) return dispatch({ type: 'SET_ORDERS', payload: editItem?.orders });
+      if (watch('brand') && (editItem?.brand == watch('brand'))) return dispatch({ type: 'SET_ORDERS', payload: editItem?.order_items || [] });
       if (watch('brand') && (editItem?.brand !== watch('brand'))) return dispatch({ type: 'SET_ORDERS', payload: [] });
-
     }
   }, [page, watch('brand') ? watch('brand') : null])
 
@@ -184,10 +195,18 @@ const CreateShipments = () => {
         />
       </TableCell>
       <TableCell>
-        <Image src={item?.product?.images[0]?.image} alt={item?.product?.name} width={50} height={50} />
+        <Image 
+          src={item?.product?.images?.[0]?.image || '/placeholder.png'} 
+          alt={item?.product?.name || 'Product'} 
+          width={50} 
+          height={50} 
+        />
       </TableCell>
       <TableCell>
         <Typography>{item?.order_id}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.product_quantity}</Typography>
       </TableCell>
       <TableCell>
         <Typography>{item?.variant_id}</Typography>
@@ -202,7 +221,10 @@ const CreateShipments = () => {
         <Typography>{item?.variant?.name}</Typography>
       </TableCell>
       <TableCell>
-        <Typography>{item?.variant?.price}</Typography>
+        <Typography>{item?.variant?.product_price}</Typography>
+      </TableCell>
+      <TableCell>
+        <Typography>{item?.variant?.product_cost || 0}</Typography>
       </TableCell>
     </StyledTableRow>
   )
@@ -219,6 +241,7 @@ const CreateShipments = () => {
           ...data,
           total_price_variant: selectedOrdersTotal,
           order_items: selOrders.map((item) => item.id),
+          shipment_quantity: selOrders.length,
           ...(editItem && { shipment_id: editItem?.id })
         },
       })
@@ -275,7 +298,7 @@ const CreateShipments = () => {
             label={'Brands'}
             size="small"
             items={BrandOptions}
-            initValue={editItem?.brand}
+            initValue={editItem?.brand || ''}
             minWidth="100%"
             sx={{ backgroundColor: 'white' }}
           />
@@ -283,18 +306,8 @@ const CreateShipments = () => {
         <Grid2 item size={6}>
           <InputField
             control={control}
-            name={'shipment_quantity'}
-            label="Shipment Quantity"
-            size="small"
-            type="number"
-            sx={{ backgroundColor: 'white' }}
-          />
-        </Grid2>
-        <Grid2 item size={6}>
-          <InputField
-            control={control}
-            name={'price'}
-            label="Shipment Cost"
+            name={'shipment_charges'}
+            label="Shipment Charges"
             size="small"
             type="number"
             sx={{ backgroundColor: 'white' }}
@@ -383,7 +396,7 @@ const CreateShipments = () => {
             Pending Orders
           </Typography>
 
-          {data.length > 0 && (
+          {data?.data?.length > 0 && (
             <Stack direction="row" alignItems="center" gap={1}>
               <Checkbox
                 checked={allSelected}

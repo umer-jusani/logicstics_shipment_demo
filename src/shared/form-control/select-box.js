@@ -57,7 +57,7 @@ export default function SelectBox({
       onChange={(e) => {
         onChange(e)
       }}
-      value={value}
+      value={value || ''}
       sx={{ ...sx, backgroundColor: 'white' }}
       name={name}
       required={required}
@@ -101,27 +101,50 @@ export default function SelectBox({
         error={Boolean(error)}
         {...props}
       >
-        {label && (
-          <InputLabel
-            id={rand}
-            sx={{
-              backgroundColor: 'background.default',
-              color: 'GrayText',
-              px: 0,
-            }}
-          >
-            {label}
-          </InputLabel>
-        )}
         {control ? (
           <Controller
             name={name}
             control={control}
-            defaultValue={initValue}
-            render={({ field }) => renderSelect(field.value, field.onChange)}
+            defaultValue={initValue || ''}
+            render={({ field }) => {
+              const hasValue = Boolean(field.value && field.value !== '')
+              return (
+                <>
+                  {label && (
+                    <InputLabel
+                      id={rand}
+                      shrink={hasValue}
+                      sx={{
+                        backgroundColor: 'background.default',
+                        color: 'GrayText',
+                        px: 0,
+                      }}
+                    >
+                      {label}
+                    </InputLabel>
+                  )}
+                  {renderSelect(field.value, field.onChange)}
+                </>
+              )
+            }}
           />
         ) : (
-          renderSelect(selected, handleSelect)
+          <>
+            {label && (
+              <InputLabel
+                id={rand}
+                shrink={Boolean(selected && selected !== '')}
+                sx={{
+                  backgroundColor: 'background.default',
+                  color: 'GrayText',
+                  px: 0,
+                }}
+              >
+                {label}
+              </InputLabel>
+            )}
+            {renderSelect(selected, handleSelect)}
+          </>
         )}
       </FormControl>
     </Box>

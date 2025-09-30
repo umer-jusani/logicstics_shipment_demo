@@ -104,11 +104,14 @@ const InputField = React.forwardRef(
     }
 
     const renderField = (fieldProps) => {
+      // Check if field has a value to determine if label should shrink
+      const hasValue = fieldProps.value !== undefined && fieldProps.value !== null && fieldProps.value !== ''
+      
       if (select) {
         return (
           <FormControl sx={{ ...styles }} size="medium" error={isError}>
             {label && (
-              <InputLabel sx={{ color: 'GrayText' }}>{label}</InputLabel>
+              <InputLabel sx={{ color: 'GrayText' }} shrink={hasValue}>{label}</InputLabel>
             )}
             <Select
               {...fieldProps}
@@ -151,6 +154,10 @@ const InputField = React.forwardRef(
                 : 'password'
               : type || ''
           }
+          InputLabelProps={{ 
+            sx: { color: 'GrayText' },
+            shrink: hasValue 
+          }}
           InputProps={{
             ...(startIcon
               ? {
@@ -196,7 +203,6 @@ const InputField = React.forwardRef(
               renderField({
                 ...commonProps,
                 ...field,
-                InputLabelProps: { sx: { color: 'GrayText' } },
                 error: !!fieldError,
                 helperText: fieldError?.message || helperText,
               })
@@ -207,7 +213,6 @@ const InputField = React.forwardRef(
             ...commonProps,
             placeholder: props.placeholder,
             color: 'primary',
-            InputLabelProps: { sx: { color: 'GrayText' } },
             error: !!error,
             helperText: error || helperText,
             name: { name },

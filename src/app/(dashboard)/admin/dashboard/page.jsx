@@ -1,35 +1,16 @@
 'use client'
-import React, { useState, useEffect } from 'react'
-import {
-  Box,
-  Card,
-  CardContent,
-  Grid,
-  Typography,
-  Stack,
-  CircularProgress,
-  Chip,
-  Paper,
-  Menu,
-  IconButton,
-  Divider,
-} from '@mui/material'
-import {
-  LocalShipping as ShipmentIcon,
-  ShoppingCart as OrdersIcon,
-  TrendingUp as TrendingUpIcon,
-  TrendingDown as TrendingDownIcon,
-  FilterList as FilterIcon,
-  BarChart as BarChartIcon,
-  ShowChart as LineChartIcon,
-} from '@mui/icons-material'
-import ApiManager from '@/shared/hoc/useApiManager'
 import UIDatePicker from '@/shared/form-control/DatePicker'
-import SelectBox from '@/shared/form-control/select-box'
-import dayjs from 'dayjs'
+import ApiManager from '@/shared/hoc/useApiManager'
 import {
-  LineChart,
-  Line,
+  ShoppingCart as OrdersIcon,
+  LocalShipping as ShipmentIcon,
+  CurrencyRupee as PKRIcon,
+  TrendingUp as ProfitIcon,
+} from '@mui/icons-material';
+
+import { Box, Card, CardContent, Grid, Stack, Typography } from '@mui/material'
+import { useEffect, useState } from 'react'
+import {
   BarChart,
   Bar,
   XAxis,
@@ -47,34 +28,8 @@ const DashboardCard = ({
   subtitle,
   isLoading,
   isCurrency = false,
-  onDateFilterChange,
-  cardId,
+  dateRange,
 }) => {
-  const [anchorEl, setAnchorEl] = useState(null)
-  const [dateRange, setDateRange] = useState({
-    fromDate: dayjs().subtract(30, 'day'),
-    toDate: dayjs(),
-  })
-
-  const open = Boolean(anchorEl)
-
-  const handleFilterClick = (event) => {
-    setAnchorEl(event.currentTarget)
-  }
-
-  const handleClose = () => {
-    setAnchorEl(null)
-  }
-
-  const handleCustomDateChange = (field, value) => {
-    const newDateRange = {
-      ...dateRange,
-      [field]: value,
-    }
-    setDateRange(newDateRange)
-    onDateFilterChange(cardId, newDateRange)
-  }
-
   const formatValue = (val) => {
     if (isLoading) return '...'
     if (isCurrency) {
@@ -116,20 +71,6 @@ const DashboardCard = ({
             >
               {icon}
             </Box>
-
-            {/* Filter Icon Button */}
-            <IconButton
-              onClick={handleFilterClick}
-              sx={{
-                color: color,
-                '&:hover': {
-                  backgroundColor: `${color}15`,
-                },
-              }}
-              size="small"
-            >
-              <FilterIcon />
-            </IconButton>
           </Box>
 
           <Box>
@@ -148,77 +89,9 @@ const DashboardCard = ({
             >
               {title}
             </Typography>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{
-                display: 'block',
-                mt: 0.5,
-                fontStyle: 'italic',
-              }}
-            >
-              {dateRange.fromDate.format('MMM DD')} -{' '}
-              {dateRange.toDate.format('MMM DD')}
-            </Typography>
           </Box>
         </Stack>
       </CardContent>
-
-      {/* Date Filter Menu */}
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        PaperProps={{
-          sx: {
-            minWidth: 280,
-            p: 2,
-          },
-        }}
-      >
-        <Typography
-          variant="h6"
-          fontWeight="bold"
-          sx={{ mb: 2, textAlign: 'center' }}
-        >
-          Date Filter
-        </Typography>
-
-        {/* Date Range Selection */}
-        <Stack spacing={2}>
-          <UIDatePicker
-            label="From Date"
-            value={dateRange.fromDate}
-            onChange={(value) => handleCustomDateChange('fromDate', value)}
-            maxDate={dateRange.toDate}
-            control={null}
-          />
-          <UIDatePicker
-            label="To Date"
-            value={dateRange.toDate}
-            onChange={(value) => handleCustomDateChange('toDate', value)}
-            minDate={dateRange.fromDate}
-            control={null}
-          />
-        </Stack>
-
-        <Divider sx={{ my: 2 }} />
-
-        {/* Selected Range Display */}
-        <Box
-          sx={{
-            p: 1.5,
-            backgroundColor: 'primary.main',
-            color: 'white',
-            borderRadius: 1,
-            textAlign: 'center',
-          }}
-        >
-          <Typography variant="caption" fontWeight="medium">
-            {dateRange.toDate.diff(dateRange.fromDate, 'day') + 1} days selected
-          </Typography>
-        </Box>
-      </Menu>
     </Card>
   )
 }
@@ -229,83 +102,40 @@ const DashboardPage = () => {
     totalOrders: 0,
     totalOrderAmount: 0,
     totalShipmentAmount: 0,
+    grossProfit: 0,
     loading: true,
   })
 
-  // Static data for charts (replace with API data later)
-  const revenueData = [
-    { month: 'Jan', revenue: 45000, profit: 12000, orders: 45 },
-    { month: 'Feb', revenue: 52000, profit: 15000, orders: 52 },
-    { month: 'Mar', revenue: 48000, profit: 13000, orders: 48 },
-    { month: 'Apr', revenue: 61000, profit: 18000, orders: 61 },
-    { month: 'May', revenue: 55000, profit: 16000, orders: 55 },
-    { month: 'Jun', revenue: 67000, profit: 20000, orders: 67 },
-    { month: 'Jul', revenue: 59000, profit: 17000, orders: 59 },
-    { month: 'Aug', revenue: 72000, profit: 22000, orders: 72 },
-    { month: 'Sep', revenue: 68000, profit: 21000, orders: 68 },
-    { month: 'Oct', revenue: 75000, profit: 23000, orders: 75 },
-    { month: 'Nov', revenue: 82000, profit: 25000, orders: 82 },
-    { month: 'Dec', revenue: 90000, profit: 28000, orders: 90 },
-  ]
-
-  const profitData = [
-    { category: 'Q1', profit: 40000, target: 35000 },
-    { category: 'Q2', profit: 55000, target: 50000 },
-    { category: 'Q3', profit: 64000, target: 60000 },
-    { category: 'Q4', profit: 83000, target: 75000 },
-  ]
-
-  const [cardDateRanges, setCardDateRanges] = useState({
-    shipments: { fromDate: dayjs().subtract(30, 'day'), toDate: dayjs() },
-    orders: { fromDate: dayjs().subtract(30, 'day'), toDate: dayjs() },
-    orderAmount: { fromDate: dayjs().subtract(30, 'day'), toDate: dayjs() },
-    shipmentAmount: { fromDate: dayjs().subtract(30, 'day'), toDate: dayjs() },
+  const [dateRange, setDateRange] = useState({
+    fromDate: '',
+    toDate: '',
   })
 
-  const [selectedYear, setSelectedYear] = useState('2025')
+  console.log(dashboardData, 'dashboardData')
 
   const fetchDashboardData = async () => {
     try {
       setDashboardData((prev) => ({ ...prev, loading: true }))
 
-      // Fetch shipments data with date filter
-      const shipmentsResponse = await ApiManager({
-        path: 'shipments',
+      // Fetch dashboard data with date filter
+      const { data } = await ApiManager({
+        path: 'dashboard/stats',
         method: 'get',
         params: {
-          limit: 1000,
-          from_date: cardDateRanges.shipments.fromDate.format('YYYY-MM-DD'),
-          to_date: cardDateRanges.shipments.toDate.format('YYYY-MM-DD'),
+          start_date: dateRange.fromDate,
+          end_date: dateRange.toDate,
         },
       })
 
-      // Fetch orders data with date filter
-      const ordersResponse = await ApiManager({
-        path: 'orders',
-        method: 'get',
-        params: {
-          limit: 1000,
-          from_date: cardDateRanges.orders.fromDate.format('YYYY-MM-DD'),
-          to_date: cardDateRanges.orders.toDate.format('YYYY-MM-DD'),
-        },
-      })
-
-      // Calculate total amounts from the data
-      const totalOrderAmount =
-        ordersResponse?.data?.data?.reduce((sum, order) => {
-          return sum + (parseFloat(order.total_price) || 0)
-        }, 0) || 0
-
-      const totalShipmentAmount =
-        shipmentsResponse?.data?.data?.reduce((sum, shipment) => {
-          return sum + (parseFloat(shipment.total_price_variant) || 0)
-        }, 0) || 0
+      const orderAmount = data?.orders_price || 0
+      const shipmentAmount = data?.shipments_price || 0
 
       setDashboardData({
-        totalShipments: shipmentsResponse?.data?.total || 0,
-        totalOrders: ordersResponse?.data?.total || 0,
-        totalOrderAmount: totalOrderAmount,
-        totalShipmentAmount: totalShipmentAmount,
+        totalShipments: data?.shipments_count || 0,
+        totalOrders: data?.orders_count || 0,
+        totalOrderAmount: orderAmount,
+        totalShipmentAmount: shipmentAmount,
+        grossProfit: data?.gross_profit,
         loading: false,
       })
     } catch (error) {
@@ -316,17 +146,59 @@ const DashboardPage = () => {
 
   useEffect(() => {
     fetchDashboardData()
-  }, [cardDateRanges])
+  }, [dateRange])
 
-  const handleDateFilterChange = (cardId, newDateRange) => {
-    setCardDateRanges((prev) => ({
-      ...prev,
-      [cardId]: newDateRange,
-    }))
+  const handleDateChange = (field, value) => {
+    const newDateRange = {
+      ...dateRange,
+      [field]: value,
+    }
+    setDateRange(newDateRange)
   }
+
+  // Create chart data
+  const chartData = [
+    {
+      name: 'Orders Price',
+      value: parseFloat(dashboardData.totalOrderAmount) || 0,
+      color: '#fb6f92',
+    },
+    {
+      name: 'Shipments Price',
+      value: parseFloat(dashboardData.totalShipmentAmount) || 0,
+      color: '#fb6f92',
+    },
+    {
+      name: 'Gross Profit',
+      value: parseFloat(dashboardData.grossProfit) || 0,
+      color: '#fb6f92',
+    },
+  ]
 
   return (
     <Box sx={{ p: 2 }}>
+      {/* Global Date Filter */}
+      <Grid container spacing={2} mb={4} alignItems="center">
+        <Grid item xs={12} sm={4}>
+          <UIDatePicker
+            label="From Date"
+            disablePast={false}
+            onChange={(value) => handleDateChange('fromDate', value)}
+            // maxDate={dateRange.toDate}
+            control={null}
+          />
+        </Grid>
+        <Grid item xs={12} sm={4}>
+          <UIDatePicker
+            label="To Date"
+            disablePast={false}
+            onChange={(value) => handleDateChange('toDate', value)}
+            // minDate={dateRange.fromDate}
+            control={null}
+          />
+        </Grid>
+      </Grid>
+
       {/* Dashboard Cards */}
       <Grid container spacing={3}>
         {/* Total Shipments Card */}
@@ -334,12 +206,11 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Shipments"
             value={dashboardData.totalShipments}
-            icon={<ShipmentIcon sx={{ fontSize: 28 }} />}
-            color="#1976d2"
+            icon={<ShipmentIcon sx={{ fontSize: 28 }} />} // 🚚 Shipments
+            color="#1976d2" // Blue (movement, logistics)
             subtitle="Active"
             isLoading={dashboardData.loading}
-            cardId="shipments"
-            onDateFilterChange={handleDateFilterChange}
+            dateRange={dateRange}
           />
         </Grid>
 
@@ -348,12 +219,11 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Orders"
             value={dashboardData.totalOrders}
-            icon={<OrdersIcon sx={{ fontSize: 28 }} />}
-            color="#2e7d32"
+            icon={<OrdersIcon sx={{ fontSize: 28 }} />} // 🛒 Orders
+            color="#6a1b9a" // Purple (transactions, retail)
             subtitle="All Time"
             isLoading={dashboardData.loading}
-            cardId="orders"
-            onDateFilterChange={handleDateFilterChange}
+            dateRange={dateRange}
           />
         </Grid>
 
@@ -362,13 +232,12 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Order Amount"
             value={dashboardData.totalOrderAmount}
-            icon={<TrendingUpIcon sx={{ fontSize: 28 }} />}
-            color="#ff9800"
+            icon={<span style={{ fontSize: 28 }}>₨</span>}
+            color="#2e7d32" // Green (income, growth)
             subtitle="Revenue"
             isLoading={dashboardData.loading}
             isCurrency={true}
-            cardId="orderAmount"
-            onDateFilterChange={handleDateFilterChange}
+            dateRange={dateRange}
           />
         </Grid>
 
@@ -377,144 +246,77 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Shipment Amount"
             value={dashboardData.totalShipmentAmount}
-            icon={<TrendingDownIcon sx={{ fontSize: 28 }} />}
-            color="#f44336"
+            icon={<span style={{ fontSize: 28 }}>₨</span>}
+            color="#ef6c00" // Orange (cost, caution)
             subtitle="Cost"
             isLoading={dashboardData.loading}
             isCurrency={true}
-            cardId="shipmentAmount"
-            onDateFilterChange={handleDateFilterChange}
+            dateRange={dateRange}
+          />
+        </Grid>
+
+        {/* Gross Profit Card */}
+        <Grid item xs={12} sm={6} md={3}>
+          <DashboardCard
+            title="Gross Profit"
+            value={dashboardData.grossProfit}
+            icon={<ProfitIcon sx={{ fontSize: 28 }} />} // 📈 Profit trend
+            color="#388e3c" // Bright green (success, profit)
+            subtitle="Net Profit"
+            isLoading={dashboardData.loading}
+            isCurrency={true}
+            dateRange={dateRange}
           />
         </Grid>
       </Grid>
 
-      {/* Revenue Analytics Module */}
-      <Stack mt={8}>
-        <Stack spacing={3}>
-          {/* Header */}
-          <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
-          >
-            <Stack direction="row" alignItems="center" spacing={2}>
-              <BarChartIcon color="primary" sx={{ fontSize: 28 }} />
-              <Typography variant="h5" fontWeight="bold" color="text.primary">
-                Revenue Analytics
-              </Typography>
-            </Stack>
-            <Chip
-              icon={<FilterIcon />}
-              label="Filter Analytics"
-              onClick={() => {}} // TODO: Add analytics filter
-              color="primary"
-              variant="outlined"
-              clickable
-              sx={{ cursor: 'pointer' }}
-            />
-          </Stack>
-
-          {/* Revenue Charts Row */}
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
-              <Card sx={{ p: 3, backgroundColor: 'white', minHeight: '400px' }}>
-                <Stack spacing={3}>
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                  >
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                      <LineChartIcon color="primary" />
-                      <Typography variant="h6" fontWeight="bold">
-                        Yearly Revenue
-                      </Typography>
-                    </Stack>
-                    <SelectBox
-                      initValue="2025"
-                      items={[
-                        { value: "2025", label: "2025" },
-                        { value: "2024", label: "2024" },
-                        { value: "2023", label: "2023" }
-                      ]}
-                      handleChange={(e) => setSelectedYear(e.target.value)}
-                      minWidth="120px"
-                      sx={{ backgroundColor: 'white' }}
-                    />
-                  </Stack>
-                  <Box
-                    sx={{
-                      height: '300px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    {dashboardData.loading ? (
-                      <CircularProgress size={40} />
-                    ) : (
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart
-                          data={revenueData}
-                          margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
-                        >
-                          <CartesianGrid
-                            strokeDasharray="3 3"
-                            stroke="#f0f0f0"
-                          />
-                          <XAxis
-                            dataKey="month"
-                            tick={{ fontSize: 12 }}
-                            axisLine={false}
-                            tickLine={false}
-                          />
-                          <YAxis
-                            tick={{ fontSize: 12 }}
-                            axisLine={false}
-                            tickLine={false}
-                            tickFormatter={(value) =>
-                              `$${(value / 1000).toFixed(0)}k`
-                            }
-                          />
-                          <Tooltip
-                            formatter={(value) => [
-                              `$${value.toLocaleString()}`,
-                              'Revenue',
-                            ]}
-                            labelStyle={{ color: '#333' }}
-                          />
-                          <Line
-                            type="monotone"
-                            dataKey="revenue"
-                            stroke="#1976d2"
-                            strokeWidth={3}
-                            dot={{ fill: '#1976d2', strokeWidth: 2, r: 4 }}
-                            activeDot={{
-                              r: 6,
-                              stroke: '#1976d2',
-                              strokeWidth: 2,
-                              fill: '#fff',
-                            }}
-                          />
-                        </LineChart>
-                      </ResponsiveContainer>
-                    )}
-                  </Box>
-                  {/* Debug Info */}
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    textAlign="center"
-                  >
-                    Data points: {revenueData.length} | Selected Year:{' '}
-                    {selectedYear}
-                  </Typography>
-                </Stack>
-              </Card>
-            </Grid>
-          </Grid>
-        </Stack>
-      </Stack>
+      {/* Chart Section */}
+      <Box sx={{ mt: 5 }}>
+        <Typography variant="h4" fontWeight="bold" sx={{ mb: 3 }}>
+          Dashboard Stats Chart
+        </Typography>
+        <Box sx={{ width: '100%', height: 400 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              margin={{
+                top: 20,
+                right: 30,
+                left: 20,
+                bottom: 5,
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis
+                dataKey="name"
+                tick={{ fontSize: 12 }}
+                angle={-45}
+                textAnchor="end"
+                height={80}
+              />
+              <YAxis
+                tick={{ fontSize: 12 }}
+                tickFormatter={(value) => value.toLocaleString()}
+              />
+              <Tooltip
+                formatter={(value, name) => [
+                  `Rs ${value.toLocaleString()}`,
+                  name,
+                ]}
+                labelStyle={{ color: '#333' }}
+                contentStyle={{
+                  backgroundColor: '#fff',
+                  color: '#fff',
+                  border: '1px solid #ccc',
+                  borderRadius: '8px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                }}
+              />
+              <Bar dataKey="value" fill="#fb6f92" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </Box>
+      </Box>
     </Box>
   )
 }

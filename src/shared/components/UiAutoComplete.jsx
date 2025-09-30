@@ -108,6 +108,7 @@ export default function UiAutoComplete({
         id: product.id,
         name: product.name,
         price: '0.00',
+        product_price: '0.00',
         parentId: product.id,
         type: 'variant',
       }
@@ -234,7 +235,7 @@ export default function UiAutoComplete({
                 <ListItemButton onClick={() => handleVariantSelect(variant)}>
                   <ListItemText
                     primary={variant.name}
-                    secondary={`Price: Rs: ${variant.price}`}
+                    secondary={`Price: Rs ${variant.product_price || 0}`}
                   />
                 </ListItemButton>
               </ListItem>

@@ -1,15 +1,12 @@
 "use client";
 import { SearchIcon } from '@/assests';
 import ProductCard from '@/shared/components/product-card/ProductCard';
-import { BrandOptions, FLOW_SPACER, productsData } from '@/shared/constant/constant'
-import InputField from '@/shared/form-control/InputField';
-import SelectBox from '@/shared/form-control/select-box';
-import ApiManager from '@/shared/hoc/useApiManager'
+import { FLOW_SPACER } from '@/shared/constant/constant';
+import ApiManager from '@/shared/hoc/useApiManager';
 import UIButton from '@/shared/pure-components/button/button';
-import { Grid, Stack, Typography, CircularProgress } from '@mui/material'
-import axios from 'axios';
+import { CircularProgress, Grid, Stack, Typography } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 
 
