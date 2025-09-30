@@ -48,14 +48,26 @@ const CreateOrders = () => {
       showToast('Please enter product quantity', 'error')
       return
     }
-    setSelectedProducts((prev) => [...prev, { ...modalData, product_quantity }])
+  
+    const qty = Number(product_quantity)
+    const price = Number(modalData?.selected_variant?.product_price || 0)
+    const newProduct = { ...modalData, product_quantity: qty }
+  
+    setSelectedProducts((prev) => {
+      const updated = [...prev, newProduct]
+      const newTotal = updated.reduce(
+        (sum, prod) =>
+          sum +
+          Number(prod?.product_quantity) *
+            Number(prod?.selected_variant?.product_price || 0),
+        0
+      )
+      setTotalPrice(newTotal)
+      return updated
+    })
+  
     closeModal(true)
-    setTotalPrice(
-      (prev) =>
-        prev +
-        Number(product_quantity) * Number(modalData?.selected_variant?.selling_price || 0)
-    )
-  }
+  }  
 
   // This will be logged on the server during the initial render
   // and on the client on subsequent navigations.
@@ -324,9 +336,18 @@ const CreateOrders = () => {
                 },
               }}
               onDelete={() => {
-                setSelectedProducts((prev) =>
-                  prev.filter((p) => p.id !== product.id)
-                )
+                setSelectedProducts((prev) => {
+                  const updated = prev.filter((p) => p.id !== product.id)
+                  const newTotal = updated.reduce(
+                    (sum, prod) =>
+                      sum +
+                      Number(prod?.product_quantity) *
+                        Number(prod?.selected_variant?.product_price || 0),
+                    0
+                  )
+                  setTotalPrice(newTotal)
+                  return updated
+                })
               }}
             />
           ))}

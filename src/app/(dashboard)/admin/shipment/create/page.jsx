@@ -35,8 +35,8 @@ const transactionsThLabels = [
   'Brand',
   'Product Name',
   'Variant',
-  'Variant Price',
-  'Selling Price',
+  'Product Price',
+  'Product Cost',
 ]
 
 const label = { inputProps: { 'aria-label': 'Checkbox demo' } }
@@ -215,10 +215,10 @@ const CreateShipments = () => {
         <Typography>{item?.variant?.name}</Typography>
       </TableCell>
       <TableCell>
-        <Typography>{item?.variant?.price}</Typography>
+        <Typography>{item?.variant?.product_price}</Typography>
       </TableCell>
       <TableCell>
-        <Typography>{item?.variant?.selling_price || 0}</Typography>
+        <Typography>{item?.variant?.product_cost || 0}</Typography>
       </TableCell>
     </StyledTableRow>
   )
