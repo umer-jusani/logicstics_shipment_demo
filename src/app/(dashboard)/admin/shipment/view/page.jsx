@@ -24,11 +24,12 @@ import { Fragment, useEffect, useState } from 'react'
 
 const transactionsThLabels = [
   'Id',
+  'Order Id',
   'Product Quantity',
   'Delivery Time',
   'Status',
   'Created At',
-  'Action',
+  'Total Price',
 ]
 
 const ViewShipment = () => {
@@ -72,18 +73,21 @@ const ViewShipment = () => {
         size="small"
         sx={{ position: 'sticky', left: 0, bgcolor: 'white' }}
       >
+        <Typography>{item?.order_id}</Typography>
+      </TableCell>
+      <TableCell size="small">
         <Typography>{item?.product_quantity}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.delivery_time}</Typography>
+        <Typography>{item?.order?.delivery_time}</Typography>
       </TableCell>
       <TableCell size="small">
         <Chip
-          label={status[item?.status]?.label}
+          label={status[item?.order?.status]?.label}
           sx={{
             textTransform: 'capitalize',
             fontWeight: 'medium',
-            bgcolor: status[item?.status]?.color,
+            bgcolor: status[item?.order?.status]?.color,
           }}
         />
       </TableCell>
@@ -91,6 +95,9 @@ const ViewShipment = () => {
         <Typography>{dayjs(item?.created_at).format('YYYY-MM-DD')}</Typography>
       </TableCell>
       <TableCell size="small">
+        <Typography>{item?.order?.total_price}</Typography>
+      </TableCell>
+      {/* <TableCell size="small">
         <IconButton
           onClick={() => {
             router.push(
@@ -100,7 +107,7 @@ const ViewShipment = () => {
         >
           <RemoveRedEyeIcon color="primary" />
         </IconButton>
-      </TableCell>
+      </TableCell> */}
     </StyledTableRow>
   )
 
@@ -169,9 +176,9 @@ const ViewShipment = () => {
             totalPages={data?.last_page}
             callBack={setPage}
             isLoading={loading}
-            isContent={data?.orders?.length}
+            isContent={data?.order_items?.length}
           >
-            {data?.orders?.map((item, i) => {
+            {data?.order_items?.map((item, i) => {
               return <Fragment key={i + 1}>{renderRow(item, i)}</Fragment>
             })}
           </TableContainer>
@@ -212,10 +219,10 @@ const ViewShipment = () => {
             </Grid>
 
             <Grid item xs={12} sm={6}>
-              <Typography fontWeight="medium">Price:</Typography>
+              <Typography fontWeight="medium">Shipment Charges:</Typography>
             </Grid>
             <Grid item xs={12} sm={6}>
-              <Typography>{data?.price}</Typography>
+              <Typography>{data?.shipment_charges}</Typography>
             </Grid>
 
             <Grid item xs={12} sm={6}>
@@ -224,7 +231,7 @@ const ViewShipment = () => {
             <Grid item xs={12} sm={6}>
               <Typography>
                 {/* {new Date(order.created_at).toLocaleString()} */}
-                {data?.orders?.length}
+                {data?.order_items?.length}
               </Typography>
             </Grid>
 

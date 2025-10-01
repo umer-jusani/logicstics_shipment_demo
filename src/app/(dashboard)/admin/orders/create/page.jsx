@@ -22,14 +22,12 @@ const CreateOrders = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const id = searchParams && searchParams?.get('id')
-  const [selectedProducts, setSelectedProducts] = useState([])
+  const [selectedProducts, setSelectedProducts] = useState([]);
   const [total_price, setTotalPrice] = useState(0)
 
   // Modal state management
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [modalData, setModalData] = useState(null);
-
-  console.log(selectedProducts, 'selectedProducts')
 
   // Modal management functions
   const openModal = (data = null) => {
