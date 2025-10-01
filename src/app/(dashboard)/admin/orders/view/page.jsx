@@ -20,28 +20,26 @@ import {
 import { useSearchParams } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
-
 const orderItemsThLabels = [
-  'Order Id',
   'Shipment Id',
-  "Product Quantity",
-  "Product Name",
-  "Brand",
+  'Variant Id',
+  'Product Quantity',
+  'Product Name',
+  'Brand',
 ]
-
 
 const OrderDetailsAccordion = () => {
   //   let order = mockOrder
-  const searchParams = useSearchParams();
-  const orderId = searchParams.get('id');
+  const searchParams = useSearchParams()
+  const orderId = searchParams.get('id')
   const [order, setOrderData] = useState(null)
-  const { toggleLoader } = useUI();
+  const { toggleLoader } = useUI()
   const [orderItems, setOrderItems] = useState([])
   const [loading, setLoading] = useState(true)
 
   const getOrderData = async () => {
     setLoading(true)
-    toggleLoader(); // Show loader
+    toggleLoader() // Show loader
     try {
       const { data: responsedata } = await ApiManager({
         path: `orders/${orderId}`,
@@ -52,10 +50,9 @@ const OrderDetailsAccordion = () => {
     } catch (error) {
       console.log(error, 'error')
     } finally {
-      toggleLoader(); // Hide loader
+      toggleLoader() // Hide loader
       setLoading(false)
     }
-
   }
 
   useEffect(() => {
@@ -69,21 +66,19 @@ const OrderDetailsAccordion = () => {
   const renderRow = (item, index) => (
     <StyledTableRow key={index}>
       <TableCell size="small">
-        <Typography>{item?.order_id}</Typography>
-      </TableCell>
-      <TableCell
-        size="small"
-      >
-        <Typography variant="body1">{item?.shipment_id ?? "-"}</Typography>
+        <Typography variant="body1">{item?.shipment_id ?? '-'}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{'$' + item?.product_quantity ?? "-"}</Typography>
+        <Typography>{item?.variant_id ?? '-'}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.product?.name ?? "-"}</Typography>
+        <Typography>{item?.product_quantity ?? '-'}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.product?.brand ?? "-"}</Typography>
+        <Typography>{item?.product?.name ?? '-'}</Typography>
+      </TableCell>
+      <TableCell size="small">
+        <Typography>{item?.product?.brand ?? '-'}</Typography>
       </TableCell>
     </StyledTableRow>
   )
@@ -217,8 +212,6 @@ const OrderDetailsAccordion = () => {
             </Grid>
           </AccordionDetails>
         </Accordion>
-
-
       </Box>
       {/* Order Items Accordion */}
       <SectionWrapper>
@@ -240,14 +233,7 @@ const OrderDetailsAccordion = () => {
           <TableContainer
             sx={{ whiteSpace: 'noWrap' }}
             thContent={orderItemsThLabels.map((value, i) => (
-              <TableCell
-                key={i}
-                sx={{
-                  position: i === 0 && 'sticky',
-                  left: 0,
-                  bgcolor: 'white',
-                }}
-              >
+              <TableCell key={i}>
                 <Typography
                   variant="h6"
                   color="text.primary"
