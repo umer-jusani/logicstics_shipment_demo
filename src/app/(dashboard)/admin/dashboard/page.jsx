@@ -7,6 +7,11 @@ import {
   CurrencyRupee as PKRIcon,
   TrendingUp as ProfitIcon,
 } from '@mui/icons-material';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import InventoryIcon from '@mui/icons-material/Inventory2';
+import CostIcon from '@mui/icons-material/ProductionQuantityLimits';
+import InsightsIcon from '@mui/icons-material/Insights';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 
 import { Box, Card, CardContent, Grid, Stack, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
@@ -18,6 +23,7 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  Cell
 } from 'recharts'
 
 const DashboardCard = ({
@@ -100,9 +106,12 @@ const DashboardPage = () => {
   const [dashboardData, setDashboardData] = useState({
     totalShipments: 0,
     totalOrders: 0,
-    totalOrderAmount: 0,
-    totalShipmentAmount: 0,
+    totalProducts: 0,
+    totalProductSelling: 0,
+    totalProductCost: 0,
+    totalShipmentCharges: 0,
     grossProfit: 0,
+    netProfit: 0,
     loading: true,
   })
 
@@ -127,15 +136,18 @@ const DashboardPage = () => {
         },
       })
 
-      const orderAmount = data?.orders_price || 0
-      const shipmentAmount = data?.shipments_price || 0
+      const orderProductSelling = data?.total_selling_price || 0
+      const orderProductCost = data?.total_cost_price || 0
 
       setDashboardData({
-        totalShipments: data?.shipments_count || 0,
-        totalOrders: data?.orders_count || 0,
-        totalOrderAmount: orderAmount,
-        totalShipmentAmount: shipmentAmount,
+        totalShipments: data?.total_shipments || 0,
+        totalOrders: data?.total_orders || 0,
+        totalProducts: data?.total_products || 0,
+        totalProductSelling: orderProductSelling,
+        totalProductCost: orderProductCost,
+        totalShipmentCharges: data?.total_shipment_charges || 0,
         grossProfit: data?.gross_profit,
+        netProfit: data?.net_profit,
         loading: false,
       })
     } catch (error) {
@@ -159,21 +171,26 @@ const DashboardPage = () => {
   // Create chart data
   const chartData = [
     {
-      name: 'Orders Price',
-      value: parseFloat(dashboardData.totalOrderAmount) || 0,
-      color: '#fb6f92',
+      name: 'Product Selling Price',
+      value: parseFloat(dashboardData.totalProductSelling) || 0,
+      color: '#4A90E2', // Soft blue (revenue/sales)
     },
     {
-      name: 'Shipments Price',
-      value: parseFloat(dashboardData.totalShipmentAmount) || 0,
-      color: '#fb6f92',
+      name: 'Product Selling Cost',
+      value: parseFloat(dashboardData.totalProductCost) || 0,
+      color: '#FF6B6B', // Light red (expense/cost)
     },
     {
       name: 'Gross Profit',
       value: parseFloat(dashboardData.grossProfit) || 0,
-      color: '#fb6f92',
+      color: '#2ECC71', // Green (profit/positive outcome)
     },
-  ]
+    {
+      name: 'Net Profit',
+      value: parseFloat(dashboardData.netProfit) || 0,
+      color: '#9B59B6', // Purple (final performance)
+    },
+  ];  
 
   return (
     <Box sx={{ p: 2 }}>
@@ -206,34 +223,47 @@ const DashboardPage = () => {
           <DashboardCard
             title="Total Shipments"
             value={dashboardData.totalShipments}
-            icon={<ShipmentIcon sx={{ fontSize: 28 }} />} // 🚚 Shipments
-            color="#1976d2" // Blue (movement, logistics)
+            icon={<ShipmentIcon sx={{ fontSize: 28 }} />} // 🚚
+            color="#4A90E2" // Blue (neutral/logistics)
             subtitle="Active"
             isLoading={dashboardData.loading}
             dateRange={dateRange}
           />
         </Grid>
 
-        {/* Total Orders Card */}
+        {/* ✅ Total Orders */}
         <Grid item xs={12} sm={6} md={3}>
           <DashboardCard
             title="Total Orders"
             value={dashboardData.totalOrders}
-            icon={<OrdersIcon sx={{ fontSize: 28 }} />} // 🛒 Orders
-            color="#6a1b9a" // Purple (transactions, retail)
+            icon={<OrdersIcon sx={{ fontSize: 28 }} />} // 🛒
+            color="#4A90E2"
             subtitle="All Time"
             isLoading={dashboardData.loading}
             dateRange={dateRange}
           />
         </Grid>
 
-        {/* Total Amount of Orders Card */}
+        {/* ✅ Total Products */}
         <Grid item xs={12} sm={6} md={3}>
           <DashboardCard
-            title="Total Order Amount"
-            value={dashboardData.totalOrderAmount}
-            icon={<span style={{ fontSize: 28 }}>₨</span>}
-            color="#2e7d32" // Green (income, growth)
+            title="Total Products"
+            value={dashboardData.totalProducts}
+            icon={<InventoryIcon sx={{ fontSize: 28 }} />} // 🏷 Products icon
+            color="#4A90E2"
+            subtitle="All Time"
+            isLoading={dashboardData.loading}
+            dateRange={dateRange}
+          />
+        </Grid>
+
+        {/* ✅ Total Product Selling (Revenue) */}
+        <Grid item xs={12} sm={6} md={3}>
+          <DashboardCard
+            title="Total Product Selling"
+            value={dashboardData.totalProductSelling}
+            icon={<ProfitIcon sx={{ fontSize: 28 }} />} // 💰
+            color="#4A90E2" // Same as chart
             subtitle="Revenue"
             isLoading={dashboardData.loading}
             isCurrency={true}
@@ -241,13 +271,13 @@ const DashboardPage = () => {
           />
         </Grid>
 
-        {/* Total Amount of Shipments Card */}
+        {/* ✅ Total Product Cost */}
         <Grid item xs={12} sm={6} md={3}>
           <DashboardCard
-            title="Total Shipment Amount"
-            value={dashboardData.totalShipmentAmount}
-            icon={<span style={{ fontSize: 28 }}>₨</span>}
-            color="#ef6c00" // Orange (cost, caution)
+            title="Total Product Cost"
+            value={dashboardData.totalProductCost}
+            icon={<CostIcon sx={{ fontSize: 28 }} />} // 🏷 or 📦
+            color="#FF6B6B" // Same as chart
             subtitle="Cost"
             isLoading={dashboardData.loading}
             isCurrency={true}
@@ -255,14 +285,42 @@ const DashboardPage = () => {
           />
         </Grid>
 
-        {/* Gross Profit Card */}
+        {/* ✅ Total Shipment Charges */}
+        <Grid item xs={12} sm={6} md={3}>
+          <DashboardCard
+            title="Total Shipment Charges"
+            value={dashboardData.totalShipmentCharges}
+            icon={<LocalShippingIcon sx={{ fontSize: 28 }} />} // 🚚
+            color="#FF6B6B"
+            subtitle="Shipment Cost"
+            isLoading={dashboardData.loading}
+            isCurrency={true}
+            dateRange={dateRange}
+          />
+        </Grid>
+
+        {/* ✅ Gross Profit */}
         <Grid item xs={12} sm={6} md={3}>
           <DashboardCard
             title="Gross Profit"
             value={dashboardData.grossProfit}
-            icon={<ProfitIcon sx={{ fontSize: 28 }} />} // 📈 Profit trend
-            color="#388e3c" // Bright green (success, profit)
-            subtitle="Net Profit"
+            icon={<InsightsIcon sx={{ fontSize: 28 }} />} // 📈
+            color="#2ECC71" // Same green as chart
+            subtitle="BeforeExpenses"
+            isLoading={dashboardData.loading}
+            isCurrency={true}
+            dateRange={dateRange}
+          />
+        </Grid>
+
+        {/* ✅ Net Profit */}
+        <Grid item xs={12} sm={6} md={3}>
+          <DashboardCard
+            title="Net Profit"
+            value={dashboardData.netProfit}
+            icon={<TrendingUpIcon sx={{ fontSize: 28 }} />} // 📊
+            color="#9B59B6" // Same purple as chart
+            subtitle="After Expenses"
             isLoading={dashboardData.loading}
             isCurrency={true}
             dateRange={dateRange}
@@ -312,7 +370,11 @@ const DashboardPage = () => {
                   boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                 }}
               />
-              <Bar dataKey="value" fill="#fb6f92" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="value">
+                {chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </Box>
