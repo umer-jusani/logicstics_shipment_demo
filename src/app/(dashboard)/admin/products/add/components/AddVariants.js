@@ -1,4 +1,4 @@
-import { DeleteIcon } from '@/assests'
+import { DeleteIcon, EditIcon } from '@/assests'
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER } from '@/shared/constant/constant'
 import ColorInputField from '@/shared/form-control/ColorInputField'
@@ -24,6 +24,7 @@ const AddVariants = ({
   ProdVariants: initialVariants,
 }) => {
   const [ProdVariants, SetProdVariants] = useState(initialVariants || [])
+  const [editingIndex, setEditingIndex] = useState(null)
   const {
     control: variantControl,
     handleSubmit: variantHandleSubmit,
@@ -36,18 +37,39 @@ const AddVariants = ({
     SetProdVariants(initialVariants || [])
   }, [initialVariants])
 
-  const handleOpen = () => setOpen(true)
+  const handleOpen = () => {
+    // Open in "add" mode by default
+    setEditingIndex(null)
+    resetVariantForm()
+    setOpen(true)
+  }
   const handleClose = () => {
     setOpen(false)
     resetVariantForm() // Reset form when closing modal
+    setEditingIndex(null)
   }
 
   function handleVariants(data) {
+    // If editing, update the existing variant
+    if (editingIndex !== null) {
+      const updatedVariant = {
+        ...ProdVariants[editingIndex],
+        ...data,
+      }
+      const updatedVariants = ProdVariants.map((v, idx) =>
+        idx === editingIndex ? updatedVariant : v
+      )
+      SetProdVariants(updatedVariants)
+      updateVariant(updatedVariants)
+      handleClose()
+      return
+    }
+
+    // Otherwise, add a new variant
     const newVariant = {
       ...data,
       id: Date.now(), // Add unique ID for better management
     }
-
     const updatedVariants = [...ProdVariants, newVariant]
     SetProdVariants(updatedVariants)
     updateVariant(updatedVariants)
@@ -58,6 +80,14 @@ const AddVariants = ({
     let FilteredData = ProdVariants?.filter((ele, index) => index !== indx)
     SetProdVariants(FilteredData)
     updateVariant(FilteredData)
+  }
+
+  function editVariants(index) {
+    let data = ProdVariants[index]
+    console.log(data)
+    resetVariantForm(data)
+    setEditingIndex(index)
+    setOpen(true)
   }
 
   const renderRow = (item, index) => (
@@ -82,6 +112,9 @@ const AddVariants = ({
         <IconButton onClick={() => deleteVariants(index)}>
           <DeleteIcon color="primary" />
         </IconButton>
+        <IconButton onClick={() => editVariants(index)}>
+          <EditIcon color="primary" />
+        </IconButton>
       </TableCell>
     </StyledTableRow>
   )
@@ -99,7 +132,7 @@ const AddVariants = ({
         <ModalWrapper
           open={open}
           onClose={handleClose}
-          title="Add Variant"
+          title={editingIndex !== null ? 'Edit Variant' : 'Add Variant'}
           size="md" // sm, md, lg
           dialogContentSx={{ padding: '20px' }}
           showCloseIcon={true}
@@ -145,7 +178,7 @@ const AddVariants = ({
                 sx={{ backgroundColor: 'white' }}
               />
             </Grid2>
-            <UIButton type="submit">Add</UIButton>
+            <UIButton type="submit">{editingIndex !== null ? 'Update' : 'Add'}</UIButton>
           </Grid2>
         </ModalWrapper>
 

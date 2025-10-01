@@ -27,6 +27,9 @@ const AddProduct = () => {
     const [ProdVariants, SetProdVariants] = useState([]);
     const [images, setImages] = useState([])
 
+
+    console.log(images, 'images')
+    
     // Debug logging
     useEffect(() => {
         console.log('ProdVariants state changed:', ProdVariants);
