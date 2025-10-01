@@ -14,7 +14,7 @@ import UIButton from '@/shared/pure-components/button/button'
 import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/ConfirmationModel'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
-import { Chip, IconButton, Stack, TableCell, Typography } from '@mui/material'
+import { Chip, IconButton, Stack, TableCell, Tooltip, Typography } from '@mui/material'
 import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
@@ -41,8 +41,8 @@ const TendersPage = () => {
     itemId: null,
   })
   const [filters, setFilters] = useState({
-    status: "",
-    brand: "",
+    status: '',
+    brand: '',
   })
 
   const toggleConfirmationModal = (ele) => {
@@ -132,7 +132,7 @@ const TendersPage = () => {
           label={status[item?.status]?.label}
           sx={{
             textTransform: 'capitalize',
-            fontWeight: "medium",
+            fontWeight: 'medium',
             bgcolor: status[item?.status]?.color,
           }}
         />
@@ -145,9 +145,7 @@ const TendersPage = () => {
       <TableCell size="small">
         <IconButton
           onClick={() => {
-            router.push(
-              `/admin/orders/view?id=${item?.id}`
-            )
+            router.push(`/admin/orders/view?id=${item?.id}`)
           }}
         >
           <RemoveRedEyeIcon color="primary" />
@@ -159,9 +157,17 @@ const TendersPage = () => {
         >
           <EditIcon color="primary" />
         </IconButton>
-        <IconButton onClick={() => toggleConfirmationModal(item)}>
-          <DeleteIcon color="primary" />
-        </IconButton>
+        {item?.status != 'In Progress' ? (
+          <IconButton onClick={() => toggleConfirmationModal(item)}>
+            <DeleteIcon color="primary" />
+          </IconButton>
+        ) : (
+          <Tooltip title="You cannot delete an order that is in progress">
+            <IconButton >
+              <DeleteIcon color="disabled" />
+            </IconButton>
+          </Tooltip>
+        )}
       </TableCell>
     </StyledTableRow>
   )
@@ -206,19 +212,23 @@ const TendersPage = () => {
             Filter By:
           </Typography>
           <SelectBox
-            initValue={""}
+            initValue={''}
             label={'Brands'}
             size="small"
             items={BrandOptions}
-            handleChange={(e) => setFilters(prev => ({ ...prev, brand: e.target.value }))}
+            handleChange={(e) =>
+              setFilters((prev) => ({ ...prev, brand: e.target.value }))
+            }
             minWidth="240px"
           />
           <SelectBox
-            initValue={""}
+            initValue={''}
             label={'Status'}
             size="small"
             items={orderStatus}
-            handleChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
+            handleChange={(e) =>
+              setFilters((prev) => ({ ...prev, status: e.target.value }))
+            }
             minWidth="240px"
           />
         </Stack>
@@ -270,5 +280,3 @@ const TendersPage = () => {
 }
 
 export default TendersPage
-
-

@@ -34,8 +34,8 @@ const transactionsThLabels = [
 
 const ViewShipment = () => {
   const router = useRouter()
-  const searchParams = useSearchParams();
-  const shipmentId = searchParams.get('id');
+  const searchParams = useSearchParams()
+  const shipmentId = searchParams.get('id')
   const [data, setData] = useState({})
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -129,6 +129,23 @@ const ViewShipment = () => {
         >
           View Shipments # {shipmentId}
         </Typography>
+
+        <Stack
+          direction="row"
+          spacing={2}
+          alignItems="center"
+          border="1px solid #fb6f92"
+          borderColor="divider"
+          borderRadius={1}
+          p={2}
+        >
+          <Typography variant="h6" fontWeight="medium">
+            Subtotal:
+          </Typography>
+          <Typography variant="h6" fontWeight="bold" color="primary">
+            {data?.total_price_variant ?? '-'}
+          </Typography>
+        </Stack>
       </Stack>
 
       {/* Table Container */}
