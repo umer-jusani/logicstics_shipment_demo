@@ -46,28 +46,20 @@ const CreateOrders = () => {
 
   const handleModalSubmit = ({ product_quantity }) => {
     if (!product_quantity) {
-      showToast('Please enter product quantity', 'error')
-      return
+      showToast('Please enter product quantity', 'error');
+      return;
     }
   
-    const qty = Number(product_quantity)
-    const price = Number(modalData?.selected_variant?.product_price || 0)
-    const newProduct = { ...modalData, product_quantity: qty }
+    const qty = Number(product_quantity);
+    const price = Number(modalData?.selected_variant?.product_price || 0);
+    const newProduct = { ...modalData, product_quantity: qty };
   
-    setSelectedProducts((prev) => {
-      const updated = [...prev, newProduct]
-      const newTotal = updated.reduce(
-        (sum, prod) =>
-          sum +
-          Number(prod?.product_quantity) *
-            Number(prod?.selected_variant?.product_price || 0),
-        0
-      )
-      setTotalPrice(newTotal)
-      return updated
-    })
+    setSelectedProducts((prev) => [...prev, newProduct]);
   
-    closeModal(true)
+    // ✅ Increment total instead of recalculating from scratch
+    setTotalPrice((prevTotal) => prevTotal + qty * price);
+  
+    closeModal(true);
   }  
 
   // This will be logged on the server during the initial render
@@ -105,7 +97,8 @@ const CreateOrders = () => {
         status: responsedata?.status,
       })
       setSelectedProducts(responsedata?.order_items || [])
-      setTotalPrice(responsedata?.total_price || 0)
+      const initialTotal = Number(responsedata?.total_price || 0);
+      setTotalPrice(initialTotal);
     } catch (error) {
       console.log(error, 'error')
     }
@@ -339,18 +332,17 @@ const CreateOrders = () => {
               }}
               onDelete={() => {
                 setSelectedProducts((prev) => {
-                  const updated = prev.filter((p) => p.id !== product.id)
-                  const newTotal = updated.reduce(
-                    (sum, prod) =>
-                      sum +
-                      Number(prod?.product_quantity) *
-                        Number(prod?.selected_variant?.product_price || 0),
-                    0
-                  )
-                  setTotalPrice(newTotal)
-                  return updated
-                })
-              }}
+                  const updated = prev.filter((p) => p.id !== product.id);
+              
+                  const deduction =
+                    Number(product?.product_quantity) *
+                    Number(product?.selected_variant?.product_price || 0);
+              
+                  setTotalPrice((prevTotal) => prevTotal - deduction);
+              
+                  return updated;
+                });
+              }}              
             />
           ))}
         </Stack>

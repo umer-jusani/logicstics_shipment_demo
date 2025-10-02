@@ -12,8 +12,8 @@ import React, { Fragment, useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 
 const transactionsThLabels = [
+  'Product Cost',
   'Product Price',
-  'Selling Price',
   'Name',
   // 'Color',
   'Action',
