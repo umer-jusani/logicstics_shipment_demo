@@ -92,9 +92,9 @@ const CreateShipments = () => {
     0
   )
 
-  console.log(editItem, 'editItem')
+  console.log(selOrders, 'selOrders')
 
-  async function getOrderData() {
+  async function getOrderData(editOrderItems = []) {
     dispatch({ type: 'SET_LOADING', payload: true });
     try {
       const { data: responsedata } = await ApiManager({
@@ -110,12 +110,12 @@ const CreateShipments = () => {
       console.log(editItem?.order_items, 'reseditItem?.order_itemsponsedata')
       dispatch({ 
         type: 'SET_DATA', 
-        payload: editItem && editItem?.brand === watch('brand') 
+        payload: editOrderItems.length > 0 
           ? { 
               ...responsedata?.data, 
               data: [
                 ...(responsedata?.data?.data || []), 
-                ...(editItem?.order_items || [])
+                ...(editOrderItems || [])
               ]
             } 
           : responsedata?.data 
@@ -145,10 +145,8 @@ const CreateShipments = () => {
         shipment_description: responsedata?.shipment_description,
       })
 
-      console.log(responsedata?.order_items, 'responsedata')
-
       dispatch({ type: 'SET_ORDERS', payload: responsedata?.order_items || [] });
-
+      getOrderData(responsedata?.order_items || [])
     } catch (error) {
       console.log(error)
     }
@@ -160,6 +158,7 @@ const CreateShipments = () => {
   }, [])
 
   useEffect(() => {
+    if (editItem) return
     getOrderData()
 
     return () => {
@@ -196,7 +195,7 @@ const CreateShipments = () => {
       </TableCell>
       <TableCell>
         <Image 
-          src={item?.product?.images?.[0]?.image || '/placeholder.png'} 
+          src={(item?.product?.images?.[0]?.image_path || item?.product?.images[0]?.image) } 
           alt={item?.product?.name || 'Product'} 
           width={50} 
           height={50} 
