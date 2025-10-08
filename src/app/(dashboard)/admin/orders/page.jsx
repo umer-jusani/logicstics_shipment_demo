@@ -19,14 +19,14 @@ import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 
 const transactionsThLabels = [
-  'Order Id',
+  'Order No',
   'Customer Name',
   'Customer Address',
   'City',
   'Phone Number',
   'email',
   'Status',
-  'Product Price',
+  'Total Price',
   'Action',
 ]
 

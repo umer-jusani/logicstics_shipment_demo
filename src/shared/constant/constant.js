@@ -34,6 +34,21 @@ export const BrandOptions = [
   },
 ]
 
+export const paymentMethod = [
+  {
+    label: 'COD',
+    value: 'cod',
+  },
+  {
+    label: 'Paid On Website',
+    value: 'paid_on_website',
+  },
+  {
+    label: 'Bank Transfer',
+    value: 'bank_transfer',
+  },
+]
+
 export let status = {
   Pending: { label: 'Pending', color: '#B0BEC5', icon: EditNote },
   'In Progress': {

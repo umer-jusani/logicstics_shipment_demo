@@ -23,8 +23,9 @@ import { Fragment, useEffect, useState } from 'react'
 const orderItemsThLabels = [
   'Shipment Id',
   'Variant Id',
-  'Product Quantity',
+  'Product Price',
   'Product Name',
+  'Product Quantity',
   'Brand',
 ]
 
@@ -72,10 +73,13 @@ const OrderDetailsAccordion = () => {
         <Typography>{item?.variant_id ?? '-'}</Typography>
       </TableCell>
       <TableCell size="small">
-        <Typography>{item?.product_quantity ?? '-'}</Typography>
+        <Typography>{item?.product_price ?? '-'}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>{item?.product?.name ?? '-'}</Typography>
+      </TableCell>
+      <TableCell size="small">
+        <Typography>{item?.product_quantity ?? '-'}</Typography>
       </TableCell>
       <TableCell size="small">
         <Typography>{item?.product?.brand ?? '-'}</Typography>
