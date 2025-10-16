@@ -70,7 +70,7 @@ const ProductCard = ({ product, variant, getData }) => {
                         }}
                     />
                     <EditIcon
-                        onClick={() => router.push(`/admin/products/add?id=${product?.id}`)}
+                        onClick={() => window.open(`/admin/products/add?id=${product?.id}`, '_blank')}
                         sx={{
                             position: "absolute",
                             top: 8,

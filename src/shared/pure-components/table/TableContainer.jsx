@@ -76,7 +76,7 @@ function TableContainer({
   )
 }
 
-const UseMyPagination = ({ margin, totalPages, callBack, page }) => {
+export const UseMyPagination = ({ margin, totalPages, callBack, page }) => {
   return (
     <StyledPaginationBox sx={margin}>
       <Pagination
@@ -84,6 +84,7 @@ const UseMyPagination = ({ margin, totalPages, callBack, page }) => {
         onChange={(e, value) => callBack(value)}
         count={totalPages}
         color="primary"
+        sx={{ "& .css-ctlmn5-MuiButtonBase-root-MuiPaginationItem-root.Mui-selected": { color: "white" } }}
       />
     </StyledPaginationBox>
   )
