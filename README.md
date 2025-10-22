@@ -1,4 +1,4 @@
-# 🛍️ 🤝 Social Support Application
+# 🛍️ BO&LOU
 
 A modern, data-driven **e-commerce management system** developed for **Bo&Lou**, designed to streamline the process of managing products, orders, and shipments.  
 The application provides clear business insights through an interactive dashboard that visualizes performance, profit, and shipment data — helping Bo&Lou track profitability efficiently.
