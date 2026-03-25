@@ -9,7 +9,6 @@ import { useRouter } from 'next/navigation'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import InputField from '@/shared/form-control/InputField'
-import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import { FLOW_SPACER } from '@/shared/constant/constant'
 
@@ -28,19 +27,11 @@ const ForgotPassword = () => {
   const dispatch = useDispatch()
   const router = useRouter()
   const onSubmit = async (formData) => {
-    try {
-      const { data } = await ApiManager({
-        path: 'auth/forget-password',
-        method: 'post',
-        params: formData,
-      })
-      showToast(data.message)
-      localStorage.setItem('email', formData.email)
-      localStorage.setItem('time', Date.now())
-      router.push('/otp-verification')
-    } catch (error) {
-      console.log(error, 'forgot password')
-    }
+    // Demo mode: bypass backend reset and go back to login.
+    showToast('Password reset code sent (demo).', 'success')
+    localStorage.setItem('email', formData.email)
+    localStorage.setItem('time', Date.now())
+    router.push('/login')
   }
   return (
     <Container maxWidth="xs">

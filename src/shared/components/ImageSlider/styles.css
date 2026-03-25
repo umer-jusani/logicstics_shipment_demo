@@ -22,13 +22,13 @@
 
 /* Custom pagination styles */
 .swiper-pagination-bullet {
-  background: rgb(251, 111, 146, 0.8);
+  background: rgb(74, 144, 226, 0.8);
   opacity: 0.5;
 }
 
 .swiper-pagination-bullet-active {
   opacity: 1;
-  background: #fb6f92;
+  background: #4A90E2;
 }
 
 /* Cube effect customizations */

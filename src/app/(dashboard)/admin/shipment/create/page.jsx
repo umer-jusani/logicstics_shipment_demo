@@ -5,7 +5,6 @@ import { useToast } from '@/shared/context/ToastContext'
 import UIDatePicker from '@/shared/form-control/DatePicker'
 import InputField from '@/shared/form-control/InputField'
 import SelectBox from '@/shared/form-control/select-box'
-import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import UIButton from '@/shared/pure-components/button/button'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
@@ -23,6 +22,7 @@ import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Fragment, useEffect, useReducer, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { demoOrderItemsFlat, demoShipments } from '@/demo/demoData'
 
 const transactionsThLabels = [
   'Select',
@@ -92,64 +92,60 @@ const CreateShipments = () => {
     0
   )
 
-  console.log(selOrders, 'selOrders')
+  function getOrderData(editOrderItems = []) {
+    dispatch({ type: 'SET_LOADING', payload: true })
 
-  async function getOrderData(editOrderItems = []) {
-    dispatch({ type: 'SET_LOADING', payload: true });
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `order-item`,
-        method: 'get',
-        params: {
-          limit: 10,
-          page: page,
-          brand: watch('brand') || null,
-          // status: 'Pending',
-        },
-      })
-      console.log(editItem?.order_items, 'reseditItem?.order_itemsponsedata')
-      dispatch({ 
-        type: 'SET_DATA', 
-        payload: editOrderItems.length > 0 
-          ? { 
-              ...responsedata?.data, 
-              data: [
-                ...(responsedata?.data?.data || []), 
-                ...(editOrderItems || [])
-              ]
-            } 
-          : responsedata?.data 
-      })
-    } catch (error) {
-      console.log(error)
-    } finally {
-      dispatch({ type: 'SET_LOADING', payload: false })
-    }
+    const brand = watch('brand') || null
+    const perPage = 10
+
+    const filteredItems = brand
+      ? demoOrderItemsFlat.filter((oi) => oi?.product?.brand === brand)
+      : demoOrderItemsFlat
+
+    const totalPages = Math.max(1, Math.ceil(filteredItems.length / perPage))
+    const nextPage = Math.min(page, totalPages)
+    const start = (nextPage - 1) * perPage
+    const paginated = filteredItems.slice(start, start + perPage)
+
+    // In edit mode, ensure selected order items are present in the table list.
+    const merged = editOrderItems.length
+      ? [...paginated, ...editOrderItems].filter(
+          (item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx
+        )
+      : paginated
+
+    dispatch({
+      type: 'SET_DATA',
+      payload: {
+        data: merged,
+        total: filteredItems.length,
+        current_page: nextPage,
+        last_page: totalPages,
+      },
+    })
+
+    dispatch({ type: 'SET_LOADING', payload: false })
   }
 
-  async function fetchEditItem() {
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `shipments/${editItemId}`,
-        method: 'get',
-      })
+  function fetchEditItem() {
+    const found = demoShipments.find(
+      (s) => String(s.id) === String(editItemId)
+    )
+    if (!found) return
 
-      setEditItem(responsedata)
+    setEditItem(found)
 
-      reset({
-        brand: responsedata?.brand,
-        shipment_charges: responsedata?.shipment_charges,
-        arriving_time_date: responsedata?.arriving_time_date
-          ? dayjs(responsedata.arriving_time_date)
-          : null,
-        shipment_description: responsedata?.shipment_description,
-      })
+    reset({
+      brand: found?.brand,
+      shipment_charges: found?.shipment_charges,
+      arriving_time_date: found?.arriving_time_date
+        ? dayjs(found.arriving_time_date)
+        : null,
+      shipment_description: found?.shipment_description,
+    })
 
-      dispatch({ type: 'SET_ORDERS', payload: responsedata?.order_items || [] });
-      getOrderData(responsedata?.order_items || [])
-    } catch (error) {
-      console.log(error)
-    }
+    dispatch({ type: 'SET_ORDERS', payload: found?.order_items || [] })
+    getOrderData(found?.order_items || [])
   }
 
   useEffect(() => {
@@ -230,28 +226,13 @@ const CreateShipments = () => {
 
   async function handleCreateShipment(data) {
     dispatch({ type: 'SET_BTN_LOADING', payload: true });
-    const path = editItemId ? `shipments/${editItemId}` : 'shipments'
-    const method = editItemId ? 'patch' : 'post'
-    try {
-      await ApiManager({
-        path,
-        method,
-        params: {
-          ...data,
-          total_price_variant: selectedOrdersTotal,
-          order_items: selOrders.map((item) => item.id),
-          shipment_quantity: selOrders.length,
-          ...(editItem && { shipment_id: editItem?.id })
-        },
-      })
-      showToast(editItem ? 'Shipment Updated Successfully' : 'Shipment Created Successfully', 'success')
-      router.push('/admin/shipment')
-    } catch (error) {
-      console.log(error)
-      showToast(editItem ? 'Failed to Create Shipment' : 'Failed to Update Shipment', 'error')
-    } finally {
-      dispatch({ type: 'SET_BTN_LOADING', payload: false })
-    }
+    // Demo mode: no API calls. Validate selection + show success UI.
+    showToast(
+      editItem ? 'Shipment Updated Successfully' : 'Shipment Created Successfully',
+      'success'
+    )
+    router.push('/admin/shipment')
+    dispatch({ type: 'SET_BTN_LOADING', payload: false })
   }
 
   return (

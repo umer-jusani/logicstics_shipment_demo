@@ -2,7 +2,6 @@
 import { useUI } from '@/shared/centralizeManagement/context/GlobalUIContext'
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER } from '@/shared/constant/constant'
-import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
@@ -19,6 +18,7 @@ import {
 } from '@mui/material'
 import { useSearchParams } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
+import { demoOrders } from '@/demo/demoData'
 
 const orderItemsThLabels = [
   'Shipment Id',
@@ -38,27 +38,18 @@ const OrderDetailsAccordion = () => {
   const [orderItems, setOrderItems] = useState([])
   const [loading, setLoading] = useState(true)
 
-  const getOrderData = async () => {
+  useEffect(() => {
+    if (!orderId) return
     setLoading(true)
     toggleLoader() // Show loader
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `orders/${orderId}`,
-        method: 'get',
-      })
-      setOrderData(responsedata ?? {})
-      setOrderItems(responsedata?.order_items ?? [])
-    } catch (error) {
-      console.log(error, 'error')
-    } finally {
-      toggleLoader() // Hide loader
-      setLoading(false)
-    }
-  }
 
-  useEffect(() => {
-    getOrderData()
-  }, [])
+    const found = demoOrders.find((o) => String(o.id) === String(orderId))
+    setOrderData(found ?? {})
+    setOrderItems(found?.order_items ?? [])
+
+    toggleLoader() // Hide loader
+    setLoading(false)
+  }, [orderId])
 
   if (!orderId || !order) {
     return null

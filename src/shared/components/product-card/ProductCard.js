@@ -16,7 +16,6 @@ import {
 import React from 'react'
 import ImageSlider from '@/shared/components/ImageSlider'
 import ConfirmationModalWrapper from '@/shared/pure-components/ConfirmationModel/ConfirmationModel'
-import ApiManager from '@/shared/hoc/useApiManager'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/shared/context/ToastContext'
 
@@ -30,20 +29,11 @@ const ProductCard = ({ product, variant, getData }) => {
   }
 
   const handleDeleteConfirm = async () => {
-    try {
-      await ApiManager({
-        path: `/products/${product?.id}`,
-        method: 'delete',
-      })
-      showToast('Product Deleted Successfully', 'success')
-      getData()
-      router.push('/admin/products')
-    } catch (error) {
-      console.log(error)
-      showToast('Failed to Delete Product', 'error')
-    } finally {
-      setShowDeleteModal(false)
-    }
+    showToast('Product Deleted Successfully', 'success')
+    // Demo mode: parent list refresh is handled via `getData` (static data reload).
+    getData?.()
+    router.push('/admin/products')
+    setShowDeleteModal(false)
   }
 
   const handleDeleteCancel = () => {

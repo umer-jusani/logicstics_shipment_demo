@@ -8,7 +8,6 @@ import {
 import { useToast } from '@/shared/context/ToastContext'
 import InputField from '@/shared/form-control/InputField'
 import SelectBox from '@/shared/form-control/select-box'
-import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import UIButton from '@/shared/pure-components/button/button'
 import { Grid2, Stack, Typography } from '@mui/material'
@@ -16,6 +15,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import AddVariants from './components/AddVariants'
+import { demoProducts } from '@/demo/demoData'
 
 const AddProduct = () => {
     const router = useRouter()
@@ -42,36 +42,25 @@ const AddProduct = () => {
     } = useForm()
 
 
-    const getSingleProduct = async () => {
-        try {
-            const { data: responsedata } = await ApiManager({
-                path: `/products/${productId}`,
-                method: 'get',
-            })
+    const getSingleProduct = () => {
+        const product = demoProducts.find((p) => String(p.id) === String(productId))
+        if (!product) return
 
-            console.log('API Response:', responsedata);
-            console.log('Variants from API:', responsedata?.variants);
-
-            setImages(responsedata?.images?.map(image => ({
+        setImages(
+            (product?.images || []).map((image) => ({
                 url: image?.image_path,
                 type: 'image',
-                preview: image?.image_path
-            })))
+                preview: image?.image_path,
+            }))
+        )
 
-            SetProdVariants(responsedata?.variants || []);
-            console.log('Setting ProdVariants to:', responsedata?.variants || []);
+        SetProdVariants(product?.variants || [])
 
-            reset({
-                name: responsedata?.name,
-                brand: responsedata?.brand,
-                description: responsedata?.description,
-                // images: formattedImages,
-            })
-
-            console.log(responsedata, 'responsedata')
-        } catch (error) {
-            console.log(error, 'error')
-        }
+        reset({
+            name: product?.name,
+            brand: product?.brand,
+            description: product?.description,
+        })
     }
 
 
@@ -139,18 +128,9 @@ const AddProduct = () => {
             variants: ProdVariants
         }
 
-        try {
-            await ApiManager({
-                path: productId ? `products/${productId}` : `products`,
-                method: productId ? 'put' : 'post',
-                params: payload
-            })
-            showToast("Product Created Successfully", "success")
-            router.push('/admin/products')
-        } catch (error) {
-            showToast("Failed to Create Product", "error")
-        }
-
+        // Demo mode: no API calls. Keep validation and show success UI.
+        showToast("Product Created Successfully", "success")
+        router.push('/admin/products')
         setLoading(false)
     }
 

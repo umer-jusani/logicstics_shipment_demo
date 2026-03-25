@@ -2,7 +2,6 @@
 import { DeleteIcon, EditIcon, RemoveRedEyeIcon } from '@/assests'
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER } from '@/shared/constant/constant'
-import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
@@ -12,6 +11,7 @@ import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 import { useToast } from '@/shared/context/ToastContext'
 import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/ConfirmationModel'
+import { demoShipments } from '@/demo/demoData'
 
 const transactionsThLabels = [
   "Shipment Id",
@@ -28,7 +28,7 @@ const transactionsThLabels = [
 
 const TendersPage = () => {
   const router = useRouter()
-  const [data, setData] = useState({})
+  const [data, setData] = useState({ data: [], current_page: 1, last_page: 1 })
   const { showToast } = useToast()
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -37,24 +37,21 @@ const TendersPage = () => {
     itemId: null,
   })
 
-  async function getShipmentsData() {
+  function getShipmentsData() {
     setLoading(true)
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `shipments`,
-        method: 'get',
-        params: {
-          limit: 10,
-          page: page,
-        },
-      })
+    const perPage = 10
+    const totalPages = Math.max(1, Math.ceil(demoShipments.length / perPage))
+    const nextPage = Math.min(page, totalPages)
+    const start = (nextPage - 1) * perPage
+    const paginated = demoShipments.slice(start, start + perPage)
 
-      setData(responsedata || {})
-    } catch (error) {
-      console.log(error, 'errors')
-    } finally {
-      setLoading(false)
-    }
+    setData({
+      data: paginated,
+      current_page: nextPage,
+      last_page: totalPages,
+      total: demoShipments.length,
+    })
+    setLoading(false)
   }
 
   useEffect(() => {
@@ -72,26 +69,14 @@ const TendersPage = () => {
   async function handleDeleteShipment() {
     if (!deleteData?.itemId) return
     setLoading(true)
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `shipments/${deleteData.itemId}`,
-        method: 'delete',
-      })
-
-      let filteredData = data.data?.filter(
-        (ele) => ele?.id !== deleteData?.itemId
-      )
-      setData((prev) => ({
-        ...prev,
-        data: filteredData,
-      }))
-      showToast('Order Deleted Successfully', 'success')
-    } catch (error) {
-      console.log(error)
-    } finally {
-      toggleConfirmationModal()
-      setLoading(false)
-    }
+    const filteredData = data.data?.filter((ele) => ele?.id !== deleteData?.itemId)
+    setData((prev) => ({
+      ...prev,
+      data: filteredData,
+    }))
+    showToast('Order Deleted Successfully', 'success')
+    toggleConfirmationModal()
+    setLoading(false)
   }
 
   const renderRow = (item, index) => (

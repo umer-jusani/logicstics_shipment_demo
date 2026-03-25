@@ -3,7 +3,6 @@ import AuthLogo from '@/shared/components/AuthLogo'
 import { useToast } from '@/shared/context/ToastContext'
 import InputField from '@/shared/form-control/InputField'
 import { setCookie } from '@/shared/helper/Cookies'
-import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
 import { setUser } from '@/store/reducer'
 import { Box, Container, Stack, Typography } from '@mui/material'
@@ -35,39 +34,38 @@ const LoginPage = () => {
   })
 
   async function handleLogin(data) {
-    try {
-      setLoading(true)
+    setLoading(true)
 
-      const { data: responsedata } = await ApiManager({
-        path: 'login',
-        method: 'post',
-        params: data,
+    // Demo mode: bypass backend auth. We just set a static cookie + user.
+    const cookieName = process.env.NEXT_PUBLIC_ACCESS_TOKEN || 'access_token'
+    await setCookie(
+      cookieName,
+      JSON.stringify({
+        token: 'demo-token',
+        user: {
+          id: 1,
+          name: 'Demo Admin',
+          email: data?.email,
+        },
       })
+    )
+    localStorage.setItem(cookieName, 'demo-token')
 
-      await setCookie(
-        process.env.NEXT_PUBLIC_ACCESS_TOKEN,
-        JSON.stringify({
-          token: responsedata.token,
-          user: responsedata.user,
-        })
-      )
-      localStorage.setItem(
-        process.env.NEXT_PUBLIC_ACCESS_TOKEN,
-        responsedata.token
-      )
-      showToast('Login Successfully', 'success')
-      dispatch(setUser(responsedata?.user))
-      router.push(`/`)
-    } catch (error) {
-      showToast('Invalid Email or Password', 'error')
-    } finally {
-      setLoading(false)
-    }
+    showToast('Login Successfully', 'success')
+    dispatch(
+      setUser({
+        id: 1,
+        name: 'Demo Admin',
+        email: data?.email,
+      })
+    )
+    router.push(`/admin/orders/`)
+    setLoading(false)
   }
 
   return (
     <Container maxWidth="xs">
-      <AuthLogo />
+
       <Stack>
         <Stack
           direction="row"

@@ -9,7 +9,6 @@ import {
 } from '@/shared/constant/constant'
 import { useToast } from '@/shared/context/ToastContext'
 import SelectBox from '@/shared/form-control/select-box'
-import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
 import ConfirmationModal from '@/shared/pure-components/ConfirmationModel/ConfirmationModel'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
@@ -17,6 +16,7 @@ import { StyledTableRow } from '@/shared/pure-components/table/ui'
 import { Chip, IconButton, Stack, TableCell, Tooltip, Typography } from '@mui/material'
 import { useRouter } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
+import { demoOrders } from '@/demo/demoData'
 
 const transactionsThLabels = [
   'Order No',
@@ -33,7 +33,7 @@ const transactionsThLabels = [
 const TendersPage = () => {
   const router = useRouter()
   const { showToast } = useToast()
-  const [data, setData] = useState([])
+  const [data, setData] = useState({ data: [], current_page: 1, last_page: 1 })
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
   const [deleteData, setDelete] = useState({
@@ -54,23 +54,25 @@ const TendersPage = () => {
   }
 
   async function getOrderData() {
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `orders`,
-        method: 'get',
-        params: {
-          limit: 10,
-          page: page,
-          ...filters,
-        },
-      })
+    setLoading(true)
+    const perPage = 10
+    const filtered = demoOrders.filter((order) => {
+      const statusOk = !filters.status ? true : order.status === filters.status
+      const brandOk = !filters.brand ? true : order.brand === filters.brand
+      return statusOk && brandOk
+    })
 
-      setData(responsedata || [])
-    } catch (error) {
-      console.log(error, 'errors')
-    } finally {
-      setLoading(false)
-    }
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage))
+    const nextPage = Math.min(page, totalPages)
+    const start = (nextPage - 1) * perPage
+    const paginated = filtered.slice(start, start + perPage)
+
+    setData({
+      data: paginated,
+      current_page: nextPage,
+      last_page: totalPages,
+    })
+    setLoading(false)
   }
 
   useEffect(() => {
@@ -80,28 +82,14 @@ const TendersPage = () => {
   const handleDeleteOrder = async () => {
     if (!deleteData?.itemId) return
     setLoading(true)
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `orders/${deleteData.itemId}`,
-        method: 'delete',
-      })
-
-      let filteredData = data.data?.filter(
-        (ele) => ele?.id !== deleteData?.itemId
-      )
-      setData((prev) => ({
-        ...prev,
-        data: filteredData,
-      }))
-      showToast('Order Deleted Successfully', 'success')
-
-      // data.filter
-    } catch (error) {
-      console.log(error)
-    } finally {
-      toggleConfirmationModal()
-      setLoading(false)
-    }
+    let filteredData = data.data?.filter((ele) => ele?.id !== deleteData?.itemId)
+    setData((prev) => ({
+      ...prev,
+      data: filteredData,
+    }))
+    showToast('Order Deleted Successfully', 'success')
+    toggleConfirmationModal()
+    setLoading(false)
   }
 
   const renderRow = (item, index) => (

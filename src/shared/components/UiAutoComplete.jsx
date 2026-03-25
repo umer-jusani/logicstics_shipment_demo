@@ -14,7 +14,7 @@ import {
 } from '@mui/material'
 import { KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material'
 import { Controller } from 'react-hook-form'
-import ApiManager from '../hoc/useApiManager'
+import { demoProducts } from '@/demo/demoData'
 
 export default function UiAutoComplete({
   url: path = '/products?page=1&per_page=50',
@@ -35,7 +35,7 @@ export default function UiAutoComplete({
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [expandedProduct, setExpandedProduct] = useState(null)
 
-  const getData = async (search) => {
+  const getData = (search) => {
     if (opt?.length) {
       setData(
         opt?.map((e) => ({
@@ -46,48 +46,28 @@ export default function UiAutoComplete({
       )
       return
     }
-    if (!path) return
 
-    let finalPath = path
-    if (search) finalPath += `?search=${search}`
-
+    const q = (search || '').trim().toLowerCase()
     setIsLoading(true)
-    try {
-      const { data } = await ApiManager({ path: finalPath })
 
-      if (data?.data) {
-        // Handle paginated response format - products are directly in data.data
-        let products = data.data;
+    const filtered = !q
+      ? demoProducts
+      : demoProducts.filter((p) => {
+          const hay = `${p.name} ${p.brand}`.toLowerCase()
+          return hay.includes(q)
+        })
 
-        // Ensure products is an array
-        if (!Array.isArray(products)) {
-          console.warn('Products data is not an array:', products);
-          setData([]);
-          return;
-        }
+    const normalized = filtered.map((product) => ({
+      id: product.id,
+      name: product.name,
+      brand: product.brand,
+      image: product.images?.find((img) => img.is_main)?.image_path || null,
+      variants: product.variants || [],
+      hasVariants: Boolean(product.variants && product.variants.length > 0),
+    }))
 
-        // Only show products, not variants
-        const normalized = products.map((product) => ({
-          id: product.id,
-          name: product.name,
-          brand: product.brand,
-          image: product.images?.find((img) => img.is_main)?.image_path || null,
-          variants: product.variants || [],
-          hasVariants: (product.variants && product.variants.length > 0),
-        }))
-
-        console.log('Normalized data:', normalized)
-        setData(normalized)
-      } else {
-        console.log('API response not successful:', data)
-        setData([])
-      }
-    } catch (error) {
-      console.log('🚀 ~ getData ~ error:', error)
-      setData([])
-    } finally {
-      setIsLoading(false)
-    }
+    setData(normalized)
+    setIsLoading(false)
   }
 
   useEffect(() => {

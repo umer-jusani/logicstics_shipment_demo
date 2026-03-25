@@ -1,6 +1,6 @@
 'use client'
 import { sideBarRoutes } from '@/app/routes'
-import { Logo, LogoutIcon } from '@/assests'
+import { LogoutIcon } from '@/assests'
 import {
   DRAWER_WIDTH
 } from '@/shared/constant/constant'
@@ -107,7 +107,7 @@ function ResponsiveDrawer(props) {
               }`}
             style={{ marginInline: 'auto' }}
           >
-            <Image
+            {/* <Image
               src={Logo}
               alt="logo"
               style={{
@@ -115,7 +115,7 @@ function ResponsiveDrawer(props) {
                 height: '4.8rem',
                 objectFit: 'contain',
               }}
-            />
+            /> */}
           </Link>
         </Toolbar>
         <Divider sx={{ mb: 3 }} />

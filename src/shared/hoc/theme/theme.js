@@ -67,9 +67,9 @@ let theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#fb6f92',
-      light: 'rgba(240, 250, 249, 1)',
-      A100: 'rgba(231, 1, 1, 1)',
+      main: '#4A90E2',
+      light: 'rgba(227, 242, 253, 1)',
+      A100: 'rgba(66, 165, 245, 1)',
     },
     secondary: {
       main: 'rgba(255, 255, 255, 1)',

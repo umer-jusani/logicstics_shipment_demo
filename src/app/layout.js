@@ -9,7 +9,7 @@ import './globals.css'
 // })
 
 export const metadata = {
-  title: 'Bo&Lou',
+  title: 'logistics',
   description: '', // pending work
 }
 

@@ -1,6 +1,6 @@
 'use client'
 import UIDatePicker from '@/shared/form-control/DatePicker'
-import ApiManager from '@/shared/hoc/useApiManager'
+import { demoDashboardStats } from '@/demo/demoData'
 import {
   ShoppingCart as OrdersIcon,
   LocalShipping as ShipmentIcon,
@@ -14,7 +14,7 @@ import InsightsIcon from '@mui/icons-material/Insights';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 
 import { Box, Card, CardContent, Grid, Stack, Typography } from '@mui/material'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   BarChart,
   Bar,
@@ -103,62 +103,14 @@ const DashboardCard = ({
 }
 
 const DashboardPage = () => {
-  const [dashboardData, setDashboardData] = useState({
-    totalShipments: 0,
-    totalOrders: 0,
-    totalProducts: 0,
-    totalProductSelling: 0,
-    totalProductCost: 0,
-    totalShipmentCharges: 0,
-    grossProfit: 0,
-    netProfit: 0,
-    loading: true,
-  })
+  const [dashboardData, setDashboardData] = useState(demoDashboardStats)
 
   const [dateRange, setDateRange] = useState({
     fromDate: '',
     toDate: '',
   })
 
-  console.log(dashboardData, 'dashboardData')
-
-  const fetchDashboardData = async () => {
-    try {
-      setDashboardData((prev) => ({ ...prev, loading: true }))
-
-      // Fetch dashboard data with date filter
-      const { data } = await ApiManager({
-        path: 'dashboard/stats',
-        method: 'get',
-        params: {
-          start_date: dateRange.fromDate,
-          end_date: dateRange.toDate,
-        },
-      })
-
-      const orderProductSelling = data?.total_selling_price || 0
-      const orderProductCost = data?.total_cost_price || 0
-
-      setDashboardData({
-        totalShipments: data?.total_shipments || 0,
-        totalOrders: data?.total_orders || 0,
-        totalProducts: data?.total_products || 0,
-        totalProductSelling: orderProductSelling,
-        totalProductCost: orderProductCost,
-        totalShipmentCharges: data?.total_shipment_charges || 0,
-        grossProfit: data?.gross_profit,
-        netProfit: data?.net_profit,
-        loading: false,
-      })
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error)
-      setDashboardData((prev) => ({ ...prev, loading: false }))
-    }
-  }
-
-  useEffect(() => {
-    fetchDashboardData()
-  }, [dateRange])
+  // Demo mode: static dashboard stats (no API calls).
 
   const handleDateChange = (field, value) => {
     const newDateRange = {

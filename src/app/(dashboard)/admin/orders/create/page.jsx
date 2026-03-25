@@ -6,7 +6,6 @@ import { useToast } from '@/shared/context/ToastContext'
 import UIDatePicker from '@/shared/form-control/DatePicker'
 import InputField from '@/shared/form-control/InputField'
 import SelectBox from '@/shared/form-control/select-box'
-import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import UIButton from '@/shared/pure-components/button/button'
 import ModalWrapper from '@/shared/pure-components/ModalWrapper/ModalWrapper'
@@ -15,6 +14,7 @@ import dayjs from 'dayjs'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { demoOrders } from '@/demo/demoData'
 
 const CreateOrders = () => {
   const { showToast } = useToast()
@@ -78,30 +78,23 @@ const CreateOrders = () => {
     formState: { errors: modalErrors },
   } = useForm()
 
-  const getSingleOrder = async () => {
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `orders/${id}`,
-        method: 'get',
-      })
-      reset({
-        customer_name: responsedata?.customer?.name,
-        customer_address: responsedata?.customer?.address,
-        customer_city: responsedata?.customer?.city,
-        customer_payment_method: responsedata?.customer?.payment_method,
-        customer_phone_number: responsedata?.customer?.phone_number,
-        customer_email: responsedata?.customer?.email,
-        delivery_time: responsedata?.delivery_time
-          ? dayjs(responsedata.delivery_time)
-          : null,
-        status: responsedata?.status,
-      })
-      setSelectedProducts(responsedata?.order_items || [])
-      const initialTotal = Number(responsedata?.total_price || 0);
-      setTotalPrice(initialTotal);
-    } catch (error) {
-      console.log(error, 'error')
-    }
+  const getSingleOrder = () => {
+    const order = demoOrders.find((o) => String(o.id) === String(id))
+    if (!order) return
+
+    reset({
+      customer_name: order?.customer?.name,
+      customer_address: order?.customer?.address,
+      customer_city: order?.customer?.city,
+      customer_payment_method: order?.customer?.payment_method,
+      customer_phone_number: order?.customer?.phone_number,
+      customer_email: order?.customer?.email,
+      delivery_time: order?.delivery_time ? dayjs(order.delivery_time) : null,
+      status: order?.status,
+    })
+
+    setSelectedProducts(order?.order_items || [])
+    setTotalPrice(Number(order?.total_price || 0))
   }
 
   useEffect(() => {
@@ -116,39 +109,13 @@ const CreateOrders = () => {
     }
 
     setLoading(true)
-    const path = id ? `orders/${id}` : 'orders'
-    const method = id ? 'patch' : 'post'
-    try {
-      const { data: responsedata } = await ApiManager({
-        path,
-        method,
-        params: {
-          ...data,
-          total_price: total_price,
-          products: selectedProducts.map((product) => ({
-            id: product?.id,
-            quantity: product?.product_quantity,
-            variant_id: product?.selected_variant
-              ? product?.selected_variant?.id
-              : product?.product?.id,
-          })),
-        },
-      })
-
-      showToast(
-        id ? 'Order Updated Successfully' : 'Order Created Successfully',
-        'success'
-      )
-      router.push('/admin/orders')
-    } catch (error) {
-      console.log(errors, 'errors')
-      showToast(
-        id ? 'Failed to Update Order' : 'Failed to Create Order',
-        'error'
-      )
-    } finally {
-      setLoading(false)
-    }
+    // Demo mode: no API calls. We only validate + show the success UI.
+    showToast(
+      id ? 'Order Updated Successfully' : 'Order Created Successfully',
+      'success'
+    )
+    router.push('/admin/orders')
+    setLoading(false)
   }
 
   return (

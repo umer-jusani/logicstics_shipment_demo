@@ -2,7 +2,6 @@
 import { RemoveRedEyeIcon } from '@/assests'
 import SectionWrapper from '@/shared/common-layouts/section-wrapper/sectionWrapper'
 import { FLOW_SPACER, status } from '@/shared/constant/constant'
-import ApiManager from '@/shared/hoc/useApiManager'
 import BackButton from '@/shared/pure-components/back-button/BackButton'
 import TableContainer from '@/shared/pure-components/table/TableContainer'
 import { StyledTableRow } from '@/shared/pure-components/table/ui'
@@ -21,6 +20,7 @@ import {
 import dayjs from 'dayjs'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
+import { demoShipmentViewData } from '@/demo/demoData'
 
 const transactionsThLabels = [
   'Id',
@@ -40,29 +40,16 @@ const ViewShipment = () => {
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
 
-  async function getData() {
+  function getData() {
     setLoading(true)
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `shipments/${shipmentId}`,
-        method: 'get',
-        params: {
-          limit: 10,
-          page: page,
-        },
-      })
-
-      setData(responsedata || {})
-    } catch (error) {
-      console.log(error, 'errors')
-    } finally {
-      setLoading(false)
-    }
+    const found = demoShipmentViewData.find((s) => String(s.id) === String(shipmentId))
+    setData(found ? { ...found, current_page: 1, last_page: 1 } : {})
+    setLoading(false)
   }
 
   useEffect(() => {
     getData()
-  }, [page])
+  }, [shipmentId, page])
 
   const renderRow = (item, index) => (
     <StyledTableRow key={index}>
@@ -134,7 +121,7 @@ const ViewShipment = () => {
           direction="row"
           spacing={2}
           alignItems="center"
-          border="1px solid #fb6f92"
+          border="1px solid #4A90E2"
           borderColor="divider"
           borderRadius={1}
           p={2}

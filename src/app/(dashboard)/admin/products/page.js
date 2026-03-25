@@ -2,7 +2,6 @@
 import { SearchIcon } from '@/assests'
 import ProductCard from '@/shared/components/product-card/ProductCard'
 import { FLOW_SPACER } from '@/shared/constant/constant'
-import ApiManager from '@/shared/hoc/useApiManager'
 import UIButton from '@/shared/pure-components/button/button'
 import {
   Box,
@@ -21,6 +20,7 @@ import { BrandOptions } from '../../../../shared/constant/constant'
 import SelectBox from '@/shared/form-control/select-box'
 import InputField from '@/shared/form-control/InputField'
 import { UseMyPagination } from '@/shared/pure-components/table/TableContainer'
+import { demoProducts } from '@/demo/demoData'
 
 // let apiKey = process.env.NEXT_PUBLIC_SHOPIFY_API_KEY
 // let accessToken = process.env.NEXT_PUBLIC_SHOPIFY_ACCESS_TOKEN
@@ -30,11 +30,10 @@ const ProductPage = () => {
   const router = useRouter()
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
-  const [hasMore, setHasMore] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(0)
-  const [totalItems, setTotalItems] = useState(0);
-  const [limit, setLimit] = useState(5);
+  const [totalItems, setTotalItems] = useState(0)
+  const [limit, setLimit] = useState(5)
   const [brandOptions] = useState([
     { label: 'All', value: 'all' },
     ...BrandOptions,
@@ -46,35 +45,32 @@ const ProductPage = () => {
     search: '',
   })
 
-  async function getData() {
+  function getData() {
     setLoading(true)
-    try {
-      const { data: responsedata } = await ApiManager({
-        path: `/products`,
-        method: 'get',
-        params: {
-          per_page: limit,
-          page: currentPage,
-          ...filters,
-          brand: filters.brand === 'all' ? '' : filters.brand,
-        },
-      })
+    const perPage = Number(limit) || 5
 
-      setData(responsedata.data)
-      setCurrentPage(responsedata.current_page)
-      setTotalPages(responsedata.last_page)
-      setTotalItems(responsedata.total)
-      setLimit(responsedata.per_page)
-    } catch (error) {
-      console.error('Fetch error:', error)
-    } finally {
-      setLoading(false)
-    }
+    const filtered = demoProducts.filter((p) => {
+      const brandOk = !filters.brand || filters.brand === 'all' ? true : p.brand === filters.brand
+      const q = (filters.search || '').trim().toLowerCase()
+      const searchOk = !q ? true : `${p.name} ${p.brand}`.toLowerCase().includes(q)
+      return brandOk && searchOk
+    })
+
+    const computedTotalPages = Math.max(1, Math.ceil(filtered.length / perPage))
+    const page = Math.min(currentPage, computedTotalPages)
+    const start = (page - 1) * perPage
+    const paginated = filtered.slice(start, start + perPage)
+
+    setData(paginated)
+    setCurrentPage(page)
+    setTotalPages(computedTotalPages)
+    setTotalItems(filtered.length)
+    setLoading(false)
   }
 
   useEffect(() => {
     getData()
-  }, [filters.brand, currentPage, limit])
+  }, [filters.brand, filters.search, currentPage, limit])
 
   return (
     <Stack
